@@ -231,6 +231,8 @@
       "SITE_ORIGIN": [],
       "SITE_PATH_PREFIX": [],
       "SLUG_ID_LENGTH": [],
+      "STATS_DAILY_LIMIT": [],
+      "STATS_ENABLED": [],
       "STORAGE_DRIVER": [
         "local",
         "r2",
@@ -505,11 +507,13 @@
         "status"
       ],
       "jant:format": [],
+      "jant:icon": [],
       "jant:id": [],
       "jant:post": [
         "folded",
         "format",
         "href",
+        "icon",
         "published",
         "thumbnail",
         "title",
@@ -850,6 +854,7 @@
       "PUT /api/collections/directory-items/:id",
       "PUT /api/collections/directory-items/:id/move",
       "PUT /api/media/:id",
+      "PUT /api/media/:id/poster",
       "PUT /api/nav-items/:id",
       "PUT /api/nav-items/:id/move",
       "PUT /api/posts/:id",
@@ -1125,6 +1130,7 @@
         "lastActivityAt",
         "permalink",
         "pinnedAt",
+        "previewIconUrl",
         "previewImageUrl",
         "previewKind",
         "previewProvider",
@@ -1230,6 +1236,10 @@
         "cursor",
         "limit",
         "mimePrefix"
+      ],
+      "jant_media_set_poster": [
+        "id",
+        "posterBase64"
       ],
       "jant_media_update": [
         "alt",

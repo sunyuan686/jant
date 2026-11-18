@@ -65,6 +65,8 @@ Jant 提供三种自定义外观的方式，按粒度从粗到细：
 | `--site-footnote-marker`        | 由 `--site-text-secondary` 派生 | 侧栏里的脚注编号                                                       |
 | `--site-search-mark-bg`         | 内置黄底                        | 搜索结果高亮背景                                                       |
 | `--site-search-mark-color`      | 内置深字                        | 搜索结果高亮文字                                                       |
+| `--site-highlight-bg`           | `var(--site-search-mark-bg)`    | 帖子高亮（`==文字==`）背景                                             |
+| `--site-highlight-color`        | `var(--site-search-mark-color)` | 帖子高亮文字                                                           |
 
 ### 示例：自定义主色和站点强调色
 
@@ -105,7 +107,7 @@ Jant 提供三种自定义外观的方式，按粒度从粗到细：
 | 变量                  | 默认值                  | 作用                                         |
 | --------------------- | ----------------------- | -------------------------------------------- |
 | `--font-body`         | 系统 sans-serif         | 正文、输入框                                 |
-| `--font-heading`      | 偏编辑风格的 serif 组合 | 帖子标题、h1–h3                              |
+| `--font-heading`      | 偏编辑风格的 serif 组合 | 帖子标题、h1–h6                              |
 | `--font-site-title`   | 偏编辑风格的 serif 组合 | 站点 logo（标题栏）                          |
 | `--font-ui`           | 系统 sans-serif         | 按钮、导航、标签、徽章（不受字型主题影响）   |
 | `--font-serif`        | 系统 serif + Noto 回退  | serif 强调文本                               |

@@ -1,5 +1,179 @@
 # @jant/core
 
+## 1.4.0
+
+### Minor Changes
+
+- [#187](https://github.com/jant-me/jant/pull/187) [`f622c31`](https://github.com/jant-me/jant/commit/f622c31509ed3b491a0c2a130dcd7ff0e9837e00) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Atom feeds now carry a Link post's stored site icon: `<jant:icon>` on the entry, and `icon` on `<jant:post>` inside a Thread.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+### Patch Changes
+
+- [#187](https://github.com/jant-me/jant/pull/187) [`b672051`](https://github.com/jant-me/jant/commit/b6720517d99c05fc87738e414f6b72f498071d38) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Translate the `/subscribe` page into Simplified and Traditional Chinese when the site or active multilingual view uses Chinese, while keeping the surrounding public header and footer on the reader shell.
+
+## 1.3.0
+
+### Minor Changes
+
+- [#186](https://github.com/jant-me/jant/pull/186) [`c67f813`](https://github.com/jant-me/jant/commit/c67f8138499ffd8a0fcbb2c172dce3a758661c63) Thanks [@theowenyoung](https://github.com/theowenyoung)! - On **Settings → Stats**, a post now also counts when a reader read all of it in a list without opening its page: on the home page, in a collection, on `/featured`, or in the archive's list view. An untitled note is read in full on the home page and rarely opened, so its count used to stay near zero beside titled posts that show only an excerpt in a list. Read in full means every part of the post was on screen, nothing of it was left folded, every item of a media row that scrolls sideways was seen, and it stayed in view long enough to read its text.
+
+  A Thread counts as one post, listed under its first: opening any of its posts counts toward it, and so does reading all of it in a list. One page load counts a post once, and a read in a list counts in the total, the chart, the hours, and the referrers too. Nothing about any reader is stored or kept.
+
+  **Upgrade notes**
+
+  - Two database migrations on `view_count`. Run `jant migrate` before starting the new version, as on every upgrade.
+
+- [#186](https://github.com/jant-me/jant/pull/186) [`76afc9e`](https://github.com/jant-me/jant/commit/76afc9edd6bc01178a29a08a1e0fe8b5be755637) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A Link post shows the linked site's icon in front of its domain, and a link to a video shows the video's thumbnail with a play mark on any site that marks its pages as videos, not only YouTube. Bilibili and Vimeo links also get their provider's name on the thumbnail. When a Link post is saved, the server reads the linked page's `<head>` once: an `og:type` of `video.*` or an `og:video` tag makes it a video, and `og:image` is its thumbnail. YouTube thumbnails still come from the video id, without reading the page. The icon and the thumbnail are stored with the post and served from the site, never loaded from the linked site, so a reader's browser contacts only your site. A page that can't be read within three seconds leaves the post without a preview; the post is saved either way. Existing posts get an icon and a preview when their URL changes.
+
+  A Link post's footer no longer has its own ↗ link to the page, since the domain row above it already links there.
+
+  The HTTP API's post objects carry the icon as `previewIconUrl`.
+
+  For themes: the domain row's arrow, `<svg class="feed-link-domain-icon">`, now follows the domain instead of leading it, and a post with a site icon starts the row with `<img class="feed-link-domain-favicon">`. The row is now inline text instead of flex (`.feed-link-domain` is `display: inline-block`), and both icons use `vertical-align: middle` to sit on the middle of the domain's lowercase letters. `--site-link-icon-backdrop` sets the tile behind the icon, which only dark mode fills. The exported Hugo theme's link cards put their arrow after the host too. The footer's `<a class="post-footer-external-link">` is gone, from the site and from the exported Hugo theme.
+
+  **Upgrade notes**
+
+  - One database migration, which adds the `post.preview_icon_key` column. Run `jant migrate` before starting the new version, as on every upgrade.
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`f334d5f`](https://github.com/jant-me/jant/commit/f334d5f62fafcea0cbc08eaf8a0492be582fd224) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A post can be Unlisted: anyone with its link can read it, and the site lists it nowhere — not on Latest, in the archive, in search, in a feed, in the sitemap, or on a Collection page — and the page asks search engines not to index it. It sits between Hidden from Latest and Private in **Publish settings** and in a post's **Visibility** menu. Switching it to Private turns the link off, and changing its Custom link retires the old address. Signed in, you still see it everywhere, including in the Collections it belongs to. The hint under Hidden from Latest now says it still appears in the archive and search.
+
+  **Upgrade notes**
+
+  - No database migrations.
+  - The HTTP API and MCP accept and return `unlisted` wherever they take a post's `visibility`. `/api/threads` and the archive take `visibility=unlisted` for the signed-in author; `/api/public/threads` answers `400` to it, as it does to `private`.
+  - The site export format is now version 3. An Unlisted post exports with `visibility: unlisted`, and an older Jant refuses to import a newer export instead of publishing those posts as Public.
+  - Theme hooks: `data-post-visibility` can be `unlisted`, and a post card carries a `.post-status-unlisted` badge that readers see too.
+  - The bundled Hugo templates leave Unlisted Threads out of every list, feed, and the sitemap, and mark their pages `noindex`.
+
+### Patch Changes
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`f87301c`](https://github.com/jant-me/jant/commit/f87301c2665261273c58a01c949dae7682acc345) Thanks [@theowenyoung](https://github.com/theowenyoung)! - On a page in Chinese, Japanese or Korean, titles and headings are set in the medium weight instead of semibold. The CJK serif faces have no semibold, so a Song title came out in Bold, far heavier than the Latin heading beside it and than the body under it, most of all on a phone. In medium, Songti and the Noto Serif the site ships fall to Regular and the title's size carries the hierarchy, as a book sets a chapter title; PingFang and the other sans faces have a Medium and take the half step. Pages in other languages keep semibold.
+
+  For themes: a CJK page sets `--type-heading-weight` and `--type-display-weight` to `var(--fw-medium)` on `:root` ahead of the theme style, the way it already sets the leadings, so a font theme or custom CSS that sets either still wins.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`b4b4ed1`](https://github.com/jant-me/jant/commit/b4b4ed1c9722c425e139f750e1953d771bdbf7a0) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A heading at level four to six — written through the API or MCP, imported, or pasted as Markdown — opens in the editor at its own level, where it used to look like a top-level heading. A heading pasted from a web page keeps its level instead of turning into a paragraph. New headings are still made at three levels.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`33550d1`](https://github.com/jant-me/jant/commit/33550d13fca18df1b4fb191d5c15de4b79e4f4ad) Thanks [@theowenyoung](https://github.com/theowenyoung)! - The editor sets a draft the way the post is read. Inline code had no visible background in the composer, and headings, lists, quotes, code blocks, rules, tables and images were each a little off from the published post; the editor now uses the post body's own styles. In dark mode, quotes and code blocks keep their fill on the composer's raised background.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`12bb191`](https://github.com/jant-me/jant/commit/12bb1910a146e80427f26ad56a00decc88d41b0b) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A share image keeps its fine marks on a site that serves its assets from another host through `ASSET_BASE_URL`, as Jant's hosted sites do: the fade where the summary stops short of the post, a Thread's rail and the dots between its posts, and the short rule before a quote's source. The image used to leave them all out. The share stylesheet was linked without CORS, so the page could not read its rules, and the capture paints a `::before` or `::after` only from rules it can read. The asset host already has to allow cross-origin requests for the client bundle, so its setup stays the same.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [#182](https://github.com/jant-me/jant/pull/182) [`56f4879`](https://github.com/jant-me/jant/commit/56f487946880b92e7dfbe2e9c19162606996b5f5) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A share image keeps the font theme's web fonts on a site that serves its assets from another host through `ASSET_BASE_URL`, as Jant's hosted sites do. The image used to fall back to a local font while the card was laid out in the web font, so its lines broke in other places and a gap could open under the title. The capture can now read the font rules in the site's stylesheets on the asset host, and it refetches any stylesheet whose cached copy it cannot read.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [`0dc7b22`](https://github.com/jant-me/jant/commit/0dc7b22454aeece8b48fdd7962d0033dce91f452) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Pointing at a bar of the chart on **Settings → Stats** shows its hour or day and its count, at once and above the bar, where it used to take the browser's own tooltip a second to appear. The whole column answers, so a short bar is as easy to read as a tall one.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+## 1.2.0
+
+### Minor Changes
+
+- [`8a6e3b3`](https://github.com/jant-me/jant/commit/8a6e3b3f6da04bda6aeb4072cf3f04a0105f4197) Thanks [@chenyahui](https://github.com/chenyahui)! - Text can be highlighted. Select it and press **Highlight** beside Italic in the selection toolbar, press `Cmd + Shift + H` (`Ctrl + Shift + H` on Windows and Linux), or type `==text==`. A highlight renders as `<mark>`. In Markdown it is `==text==`, the syntax Obsidian uses, in `bodyMarkdown`, exports, and copy and paste; pasted HTML keeps its `<mark>` elements. Hugo exports turn on Goldmark's `mark` extension, so the exported site shows the same highlights.
+
+  Equals signs a post already contains stay text. `bodyMarkdown` and exports escape the ones that could read as a highlight, as in `a\=\=b`, and leave the rest, such as `x = 1`, as they are.
+
+  For themes: highlights use `--site-highlight-bg` and `--site-highlight-color`, which default to `--site-search-mark-bg` and `--site-search-mark-color`. Marks on the search page keep the search colors, so a theme can style the two apart.
+
+  **Upgrade notes**
+
+  - No database migrations.
+  - `bodyMarkdown` sent through the API, MCP or the CLI now reads `==text==` as a highlight. To keep the equals signs, write them as `\=\=`.
+  - An export made by an earlier version leaves `==text==` unescaped, so importing it highlights that text.
+
+- [`3009fff`](https://github.com/jant-me/jant/commit/3009fffda4e8cbc0dfb8695b08f8965aa94400a6) Thanks [@theowenyoung](https://github.com/theowenyoung)! - GitHub Sync can now check with GitHub which accounts the author owns before it connects through a GitHub App. With `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET` set, connecting has the author authorize the App on GitHub and binds only the installations GitHub says they own. It can also connect an account the App is already installed on, such as after moving the site to a new deployment, where GitHub's install page used to stop.
+
+  A deployment that serves several sites, such as the hosted service, now requires both variables. Until now Jant trusted the installation ID in the address GitHub sent the browser back to, so on such a deployment one account could bind another's installation by editing that address. On the hosted service, one GitHub account can now also serve sites that belong to different Jant accounts. A single-site deployment without the variables connects as before.
+
+  **Upgrade notes**
+
+  - No database migrations.
+  - Nothing to change on a single-site deployment. To turn on the check:
+    1. In the GitHub App settings, under **Identifying and authorizing users**, add `https://<your-jant-site>/settings/github-sync/app/callback` as a **Redirect URI**, and leave **Request user authorization (OAuth) during installation** unchecked.
+    2. Generate a client secret, and copy the client ID.
+    3. Set `GITHUB_APP_CLIENT_ID` and `GITHUB_APP_CLIENT_SECRET` on the deployment.
+
+- [`363acad`](https://github.com/jant-me/jant/commit/363acad561d42fe14b60ca358e92a567aecf8825) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A video uploaded without a poster no longer shows as an empty box. Videos uploaded through the API or MCP can arrive without one, and the timeline only ever painted the poster. Without a poster, the reader's browser now loads the clip's metadata and draws a frame a tenth of the way in, at most one second.
+
+  `PUT /api/media/:id/poster` and the `jant_media_set_poster` MCP tool give a video its poster afterwards, or replace the one it has. The body is WebP or PNG bytes, and the response is the updated media object. Opening a post in the editor makes the poster for any video in it that has none and saves it, so share cards and feeds get an image too.
+
+  `PUT /api/uploads/:id/poster` and the `poster` field of `POST /api/upload` also take PNG, as they always have; the docs said WebP only. The API reference shows how to take a poster from a clip with ffmpeg.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [`9a70a18`](https://github.com/jant-me/jant/commit/9a70a1838f8f81e8605e2b23c52415b253d1c2b6) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Jant counts page views and shows them under **Settings → Stats**: today by the hour, or the last 7 or 30 days by the day; the ten most-opened pages of the window (posts, collections, the home page, the archive), ranked, with a bar for each one's share; and where readers came from. Every page in the list opens on its own, with its own numbers, and so does every referrer, with the pages it sent readers to. While the day counting began falls inside the window, the total says since when, and the chart starts on that day. Counting is on from the start; unchecking **Count page views** at the bottom of the page turns it off and deletes every count.
+
+  The counts are the whole record. Nothing is stored about any reader: no cookie, no address, nothing sent to anyone else. A view is a page a reader kept in front of them for five seconds, or scrolled, tapped or typed on sooner, from someone who is not signed in; the page's own script then tells the site once, naming the page and the source and nothing about the reader. Feeds, search, prefetches, link previews and automated browsers do not count. What is kept is one counter per site, day, page and referrer for 30 days, and one total per hour for today's chart. Posts, collections and smart collections are counted by id, so a count survives a change of address; the home page, the archive and the other pages by their path. A referrer is the site a reader followed a link from, reduced to the address it is listed under: `old.reddit.com` and `redd.it` count as `reddit.com`, `t.co` as `x.com`, `google.co.uk` as `google.com`. A link tagged with `utm_source` or `ref` is filed under that tag instead, which is how a link opened from an app or from ChatGPT's answers gets a source at all. A reader moving from one page of the site to another is **Internal**, kept apart from **Direct**, which is a visit with neither tag nor referrer.
+
+  On Cloudflare, counting pauses after `STATS_DAILY_LIMIT` views in a day, 20,000 by default, so a well-read day stays inside the free-tier D1 write quota; Node and Docker have no limit unless one is set. `STATS_ENABLED` is the switch, as a setting or an environment variable. Counts are not part of an export and do not move with a site. See [Stats](https://jant.me/docs/stats).
+
+  **Upgrade notes**
+
+  - Two database migrations, which create the `view_count` and `view_hour` tables. Run `jant migrate` before starting the new version, as on every upgrade.
+
+### Patch Changes
+
+- [`24b684f`](https://github.com/jant-me/jant/commit/24b684fb73888816fafd9447430cc7bf581ce9e7) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Below 1024px, where footnotes stop sitting in a side rail, the page centers on the reading column. Until now the column kept the wide-screen left margin and left the rest of the width empty on its right: on a 951px screen, such as an iPhone Duo opened flat, that was 119px on the left and 307px on the right. The header, posts, and footer now share one centered column, and everything in it stays aligned to its left edge. Settings and the full-page composer keep their full width.
+
+  Header links now move into **More** by the width of the header rather than the window. On a reader page below 1024px the header is as wide as the reading column, so from 781px to 1024px it shows three links where it showed four or more.
+
+  For themes: `--layout-reading-measure` (default `35rem`) sets the reading column's width below 1024px, and the page frame narrows to it. Settings and the full-page composer add `.site-page-wide` to `.site-page`.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [`35bbd95`](https://github.com/jant-me/jant/commit/35bbd958082387acef39482d96ed11e0907c4a44) Thanks [@theowenyoung](https://github.com/theowenyoung)! - Posts read as articles again. Titles and headings are semibold, the weight a heading needs to stand above bold body text; before, they were medium, which the CJK serif faces have no face for, so a Chinese heading came out in Regular and lighter than the `<strong>` runs under it. Body text is 17px, up from 16.8px on desktop and on a par with the phone size, with titles and headings scaling with it. A heading sits closer to the text it introduces than to the paragraph before it. On a post's page the date sits a clear step below the title, a size larger, with more room before the body. A page in Chinese, Japanese or Korean gets a taller line height for body and headings, since those glyphs fill the line where Latin lowercase does not.
+
+  A titled post's timeline excerpt is now its lead: it stops ahead of the first heading, instead of running on into a section and showing its title with one orphaned paragraph. Headings a post opens with are kept. The character budget counts a Han, kana or hangul character as two, so a Chinese teaser takes the room an English one does rather than twice it. A heading inside an excerpt is set as a heading, above body size, not at body size in the medium weight.
+
+  Simplified and Traditional Chinese serif stacks now put the Noto Serif face the site ships ahead of SimSun and PMingLiU, which have one weight and render headings in synthetic bold on Windows.
+
+  For themes: `--type-heading-weight` and `--type-display-weight` default to `var(--fw-semibold)`, `--type-heading-leading` to `1.2`, and `--type-content-scale` to `0.81`. The Tufte font theme sets both weights back to `var(--fw-regular)`. A CJK page sets `--type-body-leading: 1.75` and `--type-heading-leading: 1.3` on `:root` ahead of the theme style, so a font theme or custom CSS that sets either still wins.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [`34f4efc`](https://github.com/jant-me/jant/commit/34f4efce3065958f1a6976480979b664d96955d0) Thanks [@theowenyoung](https://github.com/theowenyoung)! - **Custom URLs** has moved from the **Site** group of the settings home to **Advanced**, ahead of **Code Injection**. Redirects and custom paths are set up once and rarely revisited, and the docs already sent authors to Settings → Advanced → Custom URLs. The page itself is unchanged.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
+- [`7c39d43`](https://github.com/jant-me/jant/commit/7c39d43a9c4d2960748cafcaf3587df07dd9b339) Thanks [@theowenyoung](https://github.com/theowenyoung)! - A titled post's excerpt in the timeline keeps one image. Until now the excerpt dropped every image in the body, even one placed before a `<!--more-->` break, so an article that opens with a picture showed only its title and text. The first image ahead of the cut now stays in its place; images further down are left for the post's page, and the card shows **Continue** when it leaves one out. Before a `<!--more-->` break, every image is kept. A post with an image or video attachment keeps a text-only excerpt, since the card already shows those attachments below it.
+
+  Untitled notes, the Atom feed's `<summary>`, the Hugo export, and share cards are unchanged.
+
+  **Upgrade notes**
+
+  - No database migrations.
+
 ## 1.1.0
 
 ### Minor Changes

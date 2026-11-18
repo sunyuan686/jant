@@ -68,6 +68,18 @@ import {
   getTelegramStatusStreamUrl,
 } from "../../lib/telegram-settings-status.js";
 import { TelegramContent } from "../../ui/dash/settings/TelegramContent.js";
+import {
+  StatsContent,
+  statsPageName,
+  statsReferrerName,
+} from "../../ui/dash/settings/StatsContent.js";
+import {
+  DEFAULT_STATS_WINDOW,
+  STATS_WINDOWS,
+  type StatsWindow,
+} from "../../services/stats.js";
+import { formatDayKey, formatHourKey } from "../../lib/view-counting.js";
+import { now } from "../../lib/time.js";
 import { toAbsoluteSiteUrl, toPublicPath } from "../../lib/url.js";
 import {
   ContentLanguageSchema,
@@ -168,6 +180,18 @@ const UpdateDiscoverSettingsSchema = z.object({
   discover: z.enum(["latest", "off"]),
 });
 
+const UpdateStatsSettingsSchema = z.object({
+  enabled: z.boolean(),
+});
+
+/** The stats window a `?days=` asks for, or the default for anything else. */
+function parseStatsWindow(value: string | undefined): StatsWindow {
+  const days = Number(value);
+  return (STATS_WINDOWS as readonly number[]).includes(days)
+    ? (days as StatsWindow)
+    : DEFAULT_STATS_WINDOW;
+}
+
 function publicPath(c: Context<Env>, path: string): string {
   return toPublicPath(path, c.var.appConfig.sitePathPrefix);
 }
@@ -237,7 +261,8 @@ function breadcrumbLabel(
     | "deleteAccount"
     | "apiTokens"
     | "githubSync"
-    | "telegram",
+    | "telegram"
+    | "stats",
 ): string {
   const i18n = getI18n(c);
   switch (key) {
@@ -321,11 +346,20 @@ function breadcrumbLabel(
       return i18n._(
         msg({ message: "Telegram", comment: "@context: Breadcrumb label" }),
       );
+    case "stats":
+      return i18n._(
+        msg({ message: "Stats", comment: "@context: Breadcrumb label" }),
+      );
   }
 }
 
 type DemoRestriction =
-  "sessions" | "password" | "accountDeletion" | "customCss" | "codeInjection";
+  | "sessions"
+  | "password"
+  | "accountDeletion"
+  | "customCss"
+  | "codeInjection"
+  | "stats";
 
 function getDemoRestrictionMessage(
   c: Context<Env>,
@@ -379,6 +413,15 @@ function getDemoRestrictionMessage(
             "@context: Error shown when saving code injection is blocked in demo mode",
         }),
       );
+    case "stats":
+      return i18n._(
+        msg({
+          message:
+            "Stats settings are locked in demo mode. Every visitor shares the demo site.",
+          comment:
+            "@context: Error shown when changing the stats setting is blocked in demo mode",
+        }),
+      );
   }
 }
 
@@ -429,6 +472,112 @@ settingsRoutes.get("/", async (c) => {
 });
 
 // ===========================================================================
+// Stats
+// ===========================================================================
+
+settingsRoutes.get("/stats", async (c) => {
+  const { appConfig, services } = c.var;
+  const enabled = appConfig.stats.enabled;
+  const days = parseStatsWindow(c.req.query("days"));
+  // One page, or else one referrer. The referrer key is the stored one, so
+  // an empty value is Direct and `/` Internal: present or absent is what
+  // matters, not truthy.
+  const pageKey = c.req.query("page") || undefined;
+  const referrerKey =
+    pageKey === undefined ? c.req.query("referrer") : undefined;
+  const at = now();
+  const window = {
+    days,
+    today: formatDayKey(at, appConfig.timeZone),
+    hour: formatHourKey(at, appConfig.timeZone),
+  };
+
+  // The chrome needs nothing from the counts, so the reads go out together.
+  const [navData, page, referrer, overview] = await Promise.all([
+    getNavigationData(c),
+    enabled && pageKey !== undefined
+      ? services.stats.getPage(pageKey, window)
+      : null,
+    enabled && referrerKey !== undefined
+      ? services.stats.getReferrer(referrerKey, window)
+      : null,
+    enabled && pageKey === undefined && referrerKey === undefined
+      ? services.stats.getOverview(window)
+      : null,
+  ]);
+  if (pageKey !== undefined && !page) return c.notFound();
+  if (referrerKey !== undefined && !referrer) return c.notFound();
+
+  const statsLabel = breadcrumbLabel(c, "stats");
+  const content = (
+    <StatsContent
+      enabled={enabled}
+      days={days}
+      overview={overview}
+      page={page}
+      referrer={referrer}
+      sitePathPrefix={appConfig.sitePathPrefix}
+      demoMode={appConfig.demoMode}
+    />
+  );
+  const detailName = page
+    ? statsPageName(page.page, getI18n(c))
+    : referrer
+      ? statsReferrerName(referrer.referrer, getI18n(c))
+      : null;
+
+  return renderPublicPage(c, {
+    page: "settings",
+    title: buildPageTitle(statsLabel, navData.siteName),
+    navData,
+    content:
+      detailName !== null ? (
+        <>
+          <AdminBreadcrumb
+            ancestors={[
+              {
+                label: breadcrumbLabel(c, "settings"),
+                href: publicPath(c, "/settings"),
+              },
+              {
+                label: statsLabel,
+                href: `${publicPath(c, "/settings/stats")}?days=${days}`,
+              },
+            ]}
+            current={detailName}
+          />
+          {content}
+        </>
+      ) : (
+        <>
+          <AdminBreadcrumb
+            parent={breadcrumbLabel(c, "settings")}
+            parentHref={publicPath(c, "/settings")}
+            current={statsLabel}
+          />
+          {content}
+        </>
+      ),
+  });
+});
+
+settingsRoutes.post("/stats", async (c) => {
+  if (c.var.appConfig.demoMode) refuseInDemo(c, "stats");
+  const body = parseValidated(UpdateStatsSettingsSchema, await c.req.json());
+  await c.var.services.stats.setEnabled(body.enabled, {
+    today: formatDayKey(now(), c.var.appConfig.timeZone),
+  });
+
+  // Either way the page changes shape — the chart appears, or it goes with
+  // the counts — so it is shown again rather than toasted at.
+  const wantsJson = c.req.header("accept")?.includes("application/json");
+  if (wantsJson) {
+    return c.json({ status: "ok" as const });
+  }
+  return dsRedirect(publicPath(c, "/settings/stats"));
+});
+
+// ===========================================================================
 // General settings
 // ===========================================================================
 
@@ -457,7 +606,7 @@ settingsRoutes.get("/general", async (c) => {
     status: "published" as const,
     excludeReplies: true,
     excludeLatestHidden: true,
-    excludePrivate: true,
+    listedForReader: true,
   };
   const [navData, aboutPage, announceState, publicPostCount] =
     await Promise.all([

@@ -85,6 +85,7 @@ export async function renderCollectionPage(
   slugExpressionOrSelection: string | ResolvedCollectionSelection,
   pagePathOverride?: string,
 ): Promise<Response | null> {
+  c.set("viewTarget", { kind: "path" });
   const page = parsePageNumber(c.req.query("page"));
   const paginatedPageTitle = formatPageLabel(page);
   const isAuthenticated = c.var.isAuthenticated;
@@ -122,6 +123,11 @@ export async function renderCollectionPage(
     (collection) => collection.id,
   );
   const isAggregate = selection.collections.length > 1;
+  // One collection is counted by id, whatever address it was opened at; an
+  // aggregate selection is a page of its own, counted by its path.
+  if (!isAggregate) {
+    c.set("viewTarget", { kind: "collection", id: primaryCollection.id });
+  }
   const requestedDefaultSort = isAggregate
     ? "newest"
     : primaryCollection.sortOrder;
@@ -157,7 +163,7 @@ export async function renderCollectionPage(
       collectionIds,
       {
         status: "published",
-        excludePrivate: !isAuthenticated,
+        listedForReader: !isAuthenticated,
         hasRating: true,
       },
       2,
@@ -195,7 +201,7 @@ export async function renderCollectionPage(
     const acrossLanguages =
       await c.var.services.posts.countCollectionThreadRootsForCollections(
         collectionIds,
-        { status: "published", excludePrivate: !navData.isAuthenticated },
+        { status: "published", listedForReader: !navData.isAuthenticated },
       );
     if (acrossLanguages > 0) {
       const alternatives = buildLanguageSwitcher(c, {
@@ -303,7 +309,7 @@ export async function renderCollectionFeed(
       selection.collections.map((collection) => collection.id),
       {
         status: "published",
-        excludePrivate: true,
+        listedForReader: true,
         lang: getViewLang(c) ?? undefined,
         ignoreCollectionPinnedSort: true,
         publishedBefore,

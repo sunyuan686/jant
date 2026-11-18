@@ -65,6 +65,8 @@ These derive from the core palette by default. Built-in themes set `--site-accen
 | `--site-footnote-marker`        | Derived from `--site-text-secondary` | Footnote numbers in the rail                                                                              |
 | `--site-search-mark-bg`         | Built-in yellow                      | Search result highlight background                                                                        |
 | `--site-search-mark-color`      | Built-in dark text                   | Search result highlight text                                                                              |
+| `--site-highlight-bg`           | `var(--site-search-mark-bg)`         | Post highlight (`==text==`) background                                                                    |
+| `--site-highlight-color`        | `var(--site-search-mark-color)`      | Post highlight text                                                                                       |
 
 ### Example: custom primary and site accent
 
@@ -105,7 +107,7 @@ The two dark rules are explained under [Dark mode](#dark-mode).
 | Variable              | Default                      | What it controls                                                  |
 | --------------------- | ---------------------------- | ----------------------------------------------------------------- |
 | `--font-body`         | System sans-serif            | Body text, inputs                                                 |
-| `--font-heading`      | Editorial serif stack        | Post titles and h1–h3                                             |
+| `--font-heading`      | Editorial serif stack        | Post titles and h1–h6                                             |
 | `--font-site-title`   | Editorial serif stack        | Site logo (header)                                                |
 | `--font-ui`           | System sans-serif            | Buttons, navigation, labels, badges (not affected by font themes) |
 | `--font-serif`        | System serif + Noto fallback | Serif accent text                                                 |

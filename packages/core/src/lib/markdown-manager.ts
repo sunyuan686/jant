@@ -1,5 +1,9 @@
 import {
   Extension,
+  Mark,
+  markInputRule,
+  markPasteRule,
+  mergeAttributes,
   Node,
   getSchema,
   type AnyExtension,
@@ -12,6 +16,7 @@ import CodeBlock from "@tiptap/extension-code-block";
 import { OrderedList } from "@tiptap/extension-list";
 import HardBreak from "@tiptap/extension-hard-break";
 import Paragraph from "@tiptap/extension-paragraph";
+import Heading from "@tiptap/extension-heading";
 import Bold from "@tiptap/extension-bold";
 import Italic from "@tiptap/extension-italic";
 import Strike from "@tiptap/extension-strike";
@@ -455,6 +460,76 @@ const MarkdownStrike = Strike.extend({
   },
 });
 
+/** Shared highlight mark for editing, Markdown interchange, and rich HTML paste. */
+const MarkdownHighlight = Mark.create({
+  name: "highlight",
+
+  parseHTML() {
+    return [{ tag: "mark" }];
+  },
+
+  renderHTML() {
+    return ["mark", 0];
+  },
+
+  addKeyboardShortcuts() {
+    return {
+      "Mod-Shift-h": () => this.editor.commands.toggleMark(this.name),
+    };
+  },
+
+  // The character before `==` is checked with a lookbehind, never matched.
+  // `markInputRule` and `markPasteRule` delete everything matched ahead of
+  // the content, so a matched `是` in `这是==重点==` was deleted with the
+  // delimiters, and a matched line break failed Tiptap's check that the
+  // match is the text in the document, leaving `==text==` as typed.
+  addInputRules() {
+    return [
+      markInputRule({
+        find: /(?<!=)==([^=\s](?:(?:=(?!=)|[^=\n])*?[^=\s])?)==$/,
+        type: this.type,
+      }),
+    ];
+  },
+
+  addPasteRules() {
+    return [
+      markPasteRule({
+        find: /(?<!=)==([^=\s](?:(?:=(?!=)|[^=\n])*?[^=\s])?)==(?!=)/g,
+        type: this.type,
+      }),
+    ];
+  },
+
+  markdownTokenName: "highlight",
+
+  parseMarkdown(token, helpers) {
+    return helpers.applyMark(
+      "highlight",
+      helpers.parseInline(token.tokens ?? []),
+    );
+  },
+
+  renderMarkdown(node, helpers) {
+    return `==${helpers.renderChildren(node)}==`;
+  },
+
+  markdownTokenizer: {
+    name: "highlight",
+    level: "inline",
+    start(src: string) {
+      return src.indexOf("==");
+    },
+    tokenize(src: string, _tokens, helpers) {
+      const match = /^==((?:\\[^\n]|=(?!=)|[^=\\\n])+?)==(?![=])/.exec(src);
+      if (!match) return undefined;
+      const [raw, text = ""] = match;
+      if (text.trim() !== text) return undefined;
+      return { type: "highlight", raw, tokens: helpers.inlineTokens(text) };
+    },
+  },
+});
+
 /** Marked token for each HTML emphasis tag the parser accepts. */
 const HTML_EMPHASIS_TOKEN_TYPES: Record<string, "strong" | "em" | "del"> = {
   strong: "strong",
@@ -519,6 +594,42 @@ const MarkdownParagraph = Paragraph.extend({
     return escapeLineStartBlockSyntax(rendered);
   },
 });
+
+/** Every level a Markdown or HTML heading can have. */
+const ALL_HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
+
+function clampHeadingLevel(level: unknown): number {
+  const value = typeof level === "number" ? Math.trunc(level) : 1;
+  return Math.min(Math.max(value, 1), 6);
+}
+
+/**
+ * Headings at every level the published post renders, created at three.
+ *
+ * `levels` limits what the author can make — the `#` to `###` input rules,
+ * the shortcuts and the heading commands. A post can still hold `####` and
+ * below: written through the API or MCP, imported, or pasted as Markdown.
+ * Tiptap draws a level outside `levels` as the first one and drops it on an
+ * HTML paste, so an `h4` opened in the editor looked like an `h1`, and one
+ * copied in from a web page became a paragraph. Here every level parses and
+ * renders as itself, the way `tiptap-render.ts` publishes it.
+ */
+const MarkdownHeading = Heading.extend({
+  parseHTML() {
+    return ALL_HEADING_LEVELS.map((level) => ({
+      tag: `h${level}`,
+      attrs: { level },
+    }));
+  },
+
+  renderHTML({ node, HTMLAttributes }) {
+    return [
+      `h${clampHeadingLevel(node.attrs.level)}`,
+      mergeAttributes(this.options.HTMLAttributes, HTMLAttributes),
+      0,
+    ];
+  },
+}).configure({ levels: [1, 2, 3] });
 
 /**
  * Ordered lists with CommonMark markers: digits only.
@@ -1156,7 +1267,7 @@ export function createMarkdownContentExtensions(
 ): Extensions {
   return [
     StarterKit.configure({
-      heading: { levels: [1, 2, 3] },
+      heading: false,
       link: false,
       codeBlock: false,
       orderedList: false,
@@ -1168,10 +1279,12 @@ export function createMarkdownContentExtensions(
       trailingNode: { notAfter: ["footnoteDefinition"] },
     }),
     MarkdownParagraph,
+    MarkdownHeading,
     MarkdownHardBreak,
     MarkdownBold,
     MarkdownItalic,
     MarkdownStrike,
+    MarkdownHighlight,
     MarkdownHtmlEmphasis,
     CommonMarkOrderedList,
     SemanticLink.configure({
@@ -1382,10 +1495,64 @@ function expandCodeBlockFences(markdown: string): string {
   return markdown;
 }
 
+/**
+ * Swap each `=` in a text node that could take part in a `==` delimiter for
+ * a sentinel, which the serializer later writes as `\=`.
+ *
+ * Only two kinds of `=` can: one in a run of two or more, and one at either
+ * end of the text (leading and trailing whitespace aside, since the
+ * serializer moves it outside a mark), where a highlight's own `==` lands
+ * right beside it. `a = b` and `E=mc²` stay as they are.
+ *
+ * @param text - A text node's text, outside code
+ * @param sentinel - A string the document doesn't contain
+ * @returns The text with those `=` replaced by the sentinel
+ * @example
+ * protectHighlightDelimiters("a==b and c = d=", "S"); // "aSSb and c = dS"
+ */
+function protectHighlightDelimiters(text: string, sentinel: string): string {
+  return text
+    .replace(/={2,}/g, (run) => sentinel.repeat(run.length))
+    .replace(/^(\s*)=/, (_match, space: string) => `${space}${sentinel}`)
+    .replace(/=(\s*)$/, (_match, space: string) => `${sentinel}${space}`);
+}
+
+/**
+ * The upstream serializer escapes CommonMark delimiters but not `==`, so
+ * literal text such as `a==b and c==d` came back as a highlight. Its escaping
+ * hook is private: the `=` that need it go through a sentinel instead.
+ */
+class JantMarkdownManager extends MarkdownManager {
+  override serialize(doc: JSONContent): string {
+    const source = JSON.stringify(doc);
+    let sentinel = "JANTLITERALEQUALS";
+    while (source.includes(sentinel)) sentinel += "X";
+
+    // Builds a copy: the stored JSON is never changed, and code keeps its `=`.
+    const protect = (node: JSONContent, insideCode = false): JSONContent => {
+      const code =
+        insideCode ||
+        node.type === "codeBlock" ||
+        node.marks?.some((mark) => mark.type === "code");
+      return {
+        ...node,
+        ...(node.text && !code
+          ? { text: protectHighlightDelimiters(node.text, sentinel) }
+          : {}),
+        ...(node.content
+          ? { content: node.content.map((child) => protect(child, code)) }
+          : {}),
+      };
+    };
+
+    return super.serialize(protect(doc)).split(sentinel).join("\\=");
+  }
+}
+
 export function createMarkdownManager(
   extensions: Extensions = createMarkdownContentExtensions(),
 ): MarkdownManager {
-  return new MarkdownManager({
+  return new JantMarkdownManager({
     extensions,
     markedOptions: MARKDOWN_MARKED_OPTIONS,
   });

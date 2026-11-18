@@ -188,6 +188,7 @@ export const posts = pgTable(
     previewImageKey: text("preview_image_key"),
     previewKind: text("preview_kind"),
     previewProvider: text("preview_provider"),
+    previewIconKey: text("preview_icon_key"),
     replyToId: text("reply_to_id"),
     threadId: text("thread_id").notNull(),
     /**
@@ -1153,4 +1154,44 @@ export const rateLimit = pgTable(
     count: integer("count").notNull().default(0),
   },
   (table) => [primaryKey({ columns: [table.key, table.windowStart] })],
+);
+
+// ---------------------------------------------------------------------------
+// View Counts
+// ---------------------------------------------------------------------------
+
+/**
+ * Page views, pre-aggregated per site, day, page and referrer host. Mirrors
+ * the SQLite `view_count` table, whose comment carries the column meanings and
+ * the bounds; `services/stats.ts` has the policy.
+ */
+export const viewCounts = pgTable(
+  "view_count",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    day: text("day").notNull(),
+    page: text("page").notNull(),
+    referrer: text("referrer").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({
+      columns: [table.siteId, table.day, table.page, table.referrer],
+    }),
+  ],
+);
+
+/** Views per hour; mirrors the SQLite `view_hour` table. */
+export const viewHours = pgTable(
+  "view_hour",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    hour: text("hour").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.siteId, table.hour] })],
 );
