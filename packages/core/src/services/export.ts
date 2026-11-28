@@ -77,6 +77,7 @@ import PARTIAL_HEADER from "./export-theme/layouts/partials/header.html?raw";
 import PARTIAL_FOOTER from "./export-theme/layouts/partials/footer.html?raw";
 import PARTIAL_PAGINATION from "./export-theme/layouts/partials/pagination.html?raw";
 import PARTIAL_POST_CARD from "./export-theme/layouts/partials/post-card.html?raw";
+import PARTIAL_QUOTE_LENGTH from "./export-theme/layouts/partials/quote-length.html?raw";
 import PARTIAL_MEDIA_GALLERY from "./export-theme/layouts/partials/media-gallery.html?raw";
 import PARTIAL_REPLY from "./export-theme/layouts/partials/reply.html?raw";
 import PARTIAL_THREAD_PREVIEW from "./export-theme/layouts/partials/thread-preview.html?raw";
@@ -119,7 +120,7 @@ import {
  * importing the export and silently dropping what it doesn't know.
  * `export-format-version.test.ts` freezes the fields each version reads.
  */
-export const SITE_EXPORT_FORMAT_VERSION = 3;
+export const SITE_EXPORT_FORMAT_VERSION = 4;
 
 /** A file of the exported Hugo site whose text or bytes the export holds. */
 export interface ExportContentFile {
@@ -747,6 +748,10 @@ export function createExportService(
         content: PARTIAL_MEDIA_GALLERY,
       });
       exportFiles.push({
+        path: "themes/jant/layouts/partials/quote-length.html",
+        content: PARTIAL_QUOTE_LENGTH,
+      });
+      exportFiles.push({
         path: "themes/jant/layouts/partials/reply.html",
         content: PARTIAL_REPLY,
       });
@@ -994,9 +999,11 @@ function buildExportedCollectionEntriesForThread(
  * isPostTruncated(longArticle); // true
  */
 function isPostTruncated(post: Post): boolean {
+  if (post.format === "quote") return false;
   return (
-    extractTimelineSummary(post.body, !!post.title, { namespace: post.id })
-      ?.hasMore === true
+    extractTimelineSummary(post.body, post.format === "note" && !!post.title, {
+      namespace: post.id,
+    })?.hasMore === true
   );
 }
 
@@ -1471,15 +1478,30 @@ function toExportedSelection(
   selection: SmartCollection["selection"],
   collectionSlugs: ReadonlyMap<string, string>,
 ): HugoSmartCollectionSelection | null {
-  const { collection, media, ...rest } = selection;
+  const { collection, format, year, media, visibility, ...rest } = selection;
   const exported: HugoSmartCollectionSelection = { ...rest };
   if (collection !== undefined) {
-    const slug = collection[0] ? collectionSlugs.get(collection[0]) : undefined;
-    if (!slug) return null;
-    exported.collection = slug;
+    const slugs: string[] = [];
+    for (const id of collection) {
+      const slug = collectionSlugs.get(id);
+      if (!slug) return null;
+      slugs.push(slug);
+    }
+    if (slugs.length === 0) return null;
+    exported.collection = slugs.length === 1 ? slugs[0] : slugs;
+  }
+  if (format !== undefined) {
+    exported.format = typeof format === "string" ? format : [...format];
+  }
+  if (year !== undefined) {
+    exported.year = typeof year === "number" ? year : [...year];
   }
   if (media !== undefined) {
     exported.media = typeof media === "string" ? media : [...media];
+  }
+  if (visibility !== undefined) {
+    exported.visibility =
+      typeof visibility === "string" ? visibility : [...visibility];
   }
   return exported;
 }

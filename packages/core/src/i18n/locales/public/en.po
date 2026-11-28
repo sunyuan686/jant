@@ -18,6 +18,11 @@ msgstr ""
 msgid " and try again."
 msgstr " and try again."
 
+#. @context: OAuth consent description
+#: src/routes/auth/oauth-authorize.tsx
+msgid "{clientName} is requesting MCP access to manage {siteName}."
+msgstr "{clientName} is requesting MCP access to manage {siteName}."
+
 #. @context: Link showing count of hidden thread posts between curated posts
 #: src/ui/feed/CuratedThreadPreview.tsx
 msgid "{count, plural, one {# hidden post} other {# hidden posts}}"
@@ -69,6 +74,16 @@ msgstr "%name% + %count% more"
 #: src/ui/compose/ComposeDialog.tsx
 msgid "+ ALT"
 msgstr "+ ALT"
+
+#. @context: Smart collection dialog collection filter — button to open the collection multi-select popover when the site has many collections
+#: src/ui/shared/smart-collection-labels.ts
+msgid "+ Collection"
+msgstr "+ Collection"
+
+#. @context: Smart collection dialog year filter — button to enter another year
+#: src/ui/shared/smart-collection-labels.ts
+msgid "+ Year"
+msgstr "+ Year"
 
 #. @context: Search snippet prefix on sample page
 #: src/ui/pages/ThemeSamplePage.tsx
@@ -190,11 +205,6 @@ msgstr "Add column after"
 msgid "Add column before"
 msgstr "Add column before"
 
-#. @context: Smart collection dialog button
-#: src/ui/shared/smart-collection-labels.ts
-msgid "Add condition"
-msgstr "Add condition"
-
 #. @context: Primary action to add a custom link on collections page
 #: src/ui/shared/collection-management-labels.ts
 msgid "Add Link"
@@ -215,10 +225,20 @@ msgstr "Add row below"
 msgid "Add to Navigation"
 msgstr "Add to Navigation"
 
+#. @context: Smart collection dialog — label before the quick-add dimension pills
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Add:"
+msgstr "Add:"
+
 #. @context: Loading label while adding a Collection to site navigation
 #: src/ui/shared/collection-management-labels.ts
 msgid "Adding…"
 msgstr "Adding…"
+
+#. @context: Smart collection dialog — segmented option meaning posts must match every condition (AND)
+#: src/ui/shared/smart-collection-labels.ts
+msgid "All"
+msgstr "All"
 
 #. @context: Built-in navigation label for the archive page. Reads as the widest of Featured / Latest / All rather than 'old posts' — the page is the complete index, and its URL stays /archive.
 #: src/ui/shared/navigation-labels.ts
@@ -235,6 +255,11 @@ msgstr "All collections"
 #: src/ui/pages/ArchivePage.tsx
 msgid "All formats"
 msgstr "All formats"
+
+#. @context: Smart collection dialog media filter — pill meaning any media kind matches
+#: src/ui/shared/smart-collection-labels.ts
+msgid "All kinds"
+msgstr "All kinds"
 
 #. @context: Archive page heading and document title when no filter is active. Names the surface, not the current selection — the nav calls the same destination 'All'.
 #. @context: Archive thread filter - threads and single posts
@@ -268,10 +293,20 @@ msgstr "An abstract editorial layout in warm paper colors"
 msgid "An image couldn't be saved to your library — its original link was kept."
 msgstr "An image couldn't be saved to your library — its original link was kept."
 
+#. @context: Smart collection dialog — inline divider badge between two condition rows when Match All is active
+#: src/ui/shared/smart-collection-labels.ts
+msgid "and"
+msgstr "and"
+
 #. @context: Sample link post body suffix on the theme sample page
 #: src/ui/pages/ThemeSamplePage.tsx
 msgid "and checking whether the accent is guiding attention or pulling too hard."
 msgstr "and checking whether the accent is guiding attention or pulling too hard."
+
+#. @context: Smart collection dialog — segmented option meaning posts may match any condition (OR)
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Any"
+msgstr "Any"
 
 #. @context: Compose publish settings help text for public visibility
 #: src/ui/compose/ComposeDialog.tsx
@@ -282,6 +317,16 @@ msgstr "Appears in Latest."
 #: src/ui/pages/BrandPage.tsx
 msgid "Apple touch icon"
 msgstr "Apple touch icon"
+
+#. @context: OAuth approve button
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Approve"
+msgstr "Approve"
+
+#. @context: OAuth permission summary
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Approving creates a revocable API token that lets this client read, publish, edit, and organize posts, Collections, media, and settings."
+msgstr "Approving creates a revocable API token that lets this client read, publish, edit, and organize posts, Collections, media, and settings."
 
 #. @context: Archive feed title prefix
 #. @context: Inactive nav link label on sample page
@@ -322,10 +367,25 @@ msgstr "Authentication isn't set up. Check your server config."
 msgid "Author (optional)"
 msgstr "Author (optional)"
 
+#. @context: OAuth consent heading
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Authorize {clientName}"
+msgstr "Authorize {clientName}"
+
+#. @context: OAuth consent browser title
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Authorize MCP Access"
+msgstr "Authorize MCP Access"
+
 #. @context: Theme mode option on sample page
 #: src/ui/pages/ThemeSamplePage.tsx
 msgid "Auto"
 msgstr "Auto"
+
+#. @context: Smart collection page — what it gathers when conditions are combined with OR. {conditions} is the list of conditions, already joined.
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Automatically collects any of: {conditions}"
+msgstr "Automatically collects any of: {conditions}"
 
 #. @context: Smart collection page — what it gathers, when no condition narrows it
 #: src/ui/shared/smart-collection-labels.ts
@@ -456,6 +516,11 @@ msgstr "Close"
 msgid "Close menu"
 msgstr "Close menu"
 
+#. @context: Accessible label for the code block language picker in the compose editor
+#: src/ui/compose/ComposeDialog.tsx
+msgid "Code language"
+msgstr "Code language"
+
 #. @context: Singular collection count label on an aggregate collection page
 #: src/ui/pages/CollectionPage.tsx
 msgid "collection"
@@ -559,6 +624,11 @@ msgstr "Conditions choose what belongs here, not you. Posts you write later join
 msgid "Confirm Password"
 msgstr "Confirm Password"
 
+#. @context: Table of contents navigation label on a post page
+#: src/ui/pages/PostToc.tsx
+msgid "Contents"
+msgstr "Contents"
+
 #. @context: Feed link from a truncated article excerpt to its full page
 #: src/ui/feed/NoteCard.tsx
 msgid "Continue →"
@@ -573,6 +643,11 @@ msgstr "Continue writing this draft"
 #: src/ui/pages/ThemeSamplePage.tsx
 msgid "Controls"
 msgstr "Controls"
+
+#. @context: Accessible label for the anchor link next to a post heading
+#: src/ui/pages/PostPage.tsx
+msgid "Copy link to {heading}"
+msgstr "Copy link to {heading}"
 
 #. @context: Collection dialog load failure
 #: src/ui/shared/collection-management-labels.ts
@@ -623,6 +698,11 @@ msgstr "Couldn't save. Try again in a moment."
 #: src/ui/shared/smart-collection-labels.ts
 msgid "Counting…"
 msgstr "Counting…"
+
+#. @context: Smart collection dialog — tooltip on the disabled Collection dimension pill when the site has no manual collections
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Create a collection first to filter by one."
+msgstr "Create a collection first to filter by one."
 
 #. @context: Compose collection combobox empty state when no collections exist
 #: src/ui/compose/ComposeDialog.tsx
@@ -723,6 +803,11 @@ msgstr "Delete this smart collection? Its link stops working."
 #: src/routes/auth/signin.tsx
 msgid "Demo credentials are pre-filled — hit Sign In to continue."
 msgstr "Demo credentials are pre-filled — hit Sign In to continue."
+
+#. @context: OAuth deny button
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Deny"
+msgstr "Deny"
 
 #. @context: Alt text textarea placeholder
 #: src/ui/compose/ComposeDialog.tsx
@@ -1038,6 +1123,11 @@ msgstr "Field notes on quiet design"
 #: src/lib/filter-dimensions.ts
 msgid "Files"
 msgstr "Files"
+
+#. @context: Smart collection dialog — search input placeholder inside the collection picker popover
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Filter collections…"
+msgstr "Filter collections…"
 
 #. @context: Smart collection layout option — use the site's configured archive layout
 #: src/ui/shared/smart-collection-labels.ts
@@ -1409,6 +1499,11 @@ msgstr "Main feed"
 msgid "March 15"
 msgstr "March 15"
 
+#. @context: Smart collection dialog — prefix before the All / Any segmented control ('Match [All | Any]')
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Match"
+msgstr "Match"
+
 #. @context: Compose toolbar - media tooltip
 #. @context: Post filter dimension name - attached media
 #: src/lib/filter-dimensions.ts
@@ -1554,6 +1649,11 @@ msgstr "No drafts yet. Save a draft to find it here."
 msgid "No file selected. Choose a file to upload."
 msgstr "No file selected. Choose a file to upload."
 
+#. @context: Smart collection dialog — shown when no collection matches the filter input
+#: src/ui/shared/smart-collection-labels.ts
+msgid "No matching collections."
+msgstr "No matching collections."
+
 #. @context: Search empty results
 #: src/ui/pages/SearchPage.tsx
 msgid "No results. Try different keywords."
@@ -1672,6 +1772,11 @@ msgstr "Open raw SVG"
 msgid "Open the original in a new tab"
 msgstr "Open the original in a new tab"
 
+#. @context: Smart collection dialog — inline divider badge between two condition rows when Match Any is active
+#: src/ui/shared/smart-collection-labels.ts
+msgid "or"
+msgstr "or"
+
 #. @context: Collection editing dialog field
 #: src/ui/shared/collection-management-labels.ts
 msgid "Order by"
@@ -1716,6 +1821,11 @@ msgstr "Paste a URL..."
 msgid "Pinned"
 msgstr "Pinned"
 
+#. @context: Code block language option when no syntax highlighting language is selected
+#: src/ui/compose/ComposeDialog.tsx
+msgid "Plain text"
+msgstr "Plain text"
+
 #. @context: Compose button - publish post
 #: src/ui/compose/ComposeDialog.tsx
 msgid "Post"
@@ -1740,11 +1850,6 @@ msgstr "Post privately"
 #: src/ui/compose/ComposeDialog.tsx
 msgid "Post unlisted"
 msgstr "Post unlisted"
-
-#. @context: Smart collection dialog — conditions are combined with AND
-#: src/ui/shared/smart-collection-labels.ts
-msgid "Posts matching all of these"
-msgstr "Posts matching all of these"
 
 #. @context: Hover hint for the homepage compose shortcut
 #: src/ui/compose/ComposePrompt.tsx
@@ -1891,11 +1996,15 @@ msgid "Read it in {language}"
 msgstr "Read it in {language}"
 
 #. @context: Collapse an expanded untitled note back to its preview in the feed
+#. @context: Collapse an expanded untitled note back to its preview in the feed
+#: src/ui/feed/LinkCard.tsx
 #: src/ui/feed/NoteCard.tsx
 msgid "Read less"
 msgstr "Read less"
 
 #. @context: Expand the rest of a truncated untitled note in place in the feed
+#. @context: Expand the rest of a truncated untitled note in place in the feed
+#: src/ui/feed/LinkCard.tsx
 #: src/ui/feed/NoteCard.tsx
 msgid "Read more"
 msgstr "Read more"
@@ -1919,6 +2028,11 @@ msgstr "Reading"
 #: src/ui/pages/ThemeSamplePage.tsx
 msgid "Real post components"
 msgstr "Real post components"
+
+#. @context: OAuth redirect and revocation notice
+#: src/routes/auth/oauth-authorize.tsx
+msgid "Redirect destination: {redirectHost}. You can revoke access at any time in Settings → API Tokens."
+msgstr "Redirect destination: {redirectHost}. You can revoke access at any time in Settings → API Tokens."
 
 #. @context: Collection tag on sample link post
 #: src/ui/pages/ThemeSamplePage.tsx
@@ -2310,6 +2424,11 @@ msgstr "Supplementary content attached to your post"
 #: src/ui/pages/ThemeSamplePage.tsx
 msgid "Surface"
 msgstr "Surface"
+
+#. @context: Accessible label on the inline row connector button in the smart collection dialog
+#: src/ui/shared/smart-collection-labels.ts
+msgid "Switch between matching all and matching any"
+msgstr "Switch between matching all and matching any"
 
 #. @context: Helper text for theme picker pills on the sample page
 #: src/ui/pages/ThemeSamplePage.tsx
@@ -2819,7 +2938,9 @@ msgid "Wrong email or password. Check your credentials and try again."
 msgstr "Wrong email or password. Check your credentials and try again."
 
 #. @context: Post filter dimension name - year of publication
+#. @context: Smart collection dialog year filter — placeholder in the custom year input
 #: src/lib/filter-dimensions.ts
+#: src/ui/shared/smart-collection-labels.ts
 msgid "Year"
 msgstr "Year"
 

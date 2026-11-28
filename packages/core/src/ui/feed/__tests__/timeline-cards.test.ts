@@ -2,10 +2,15 @@ import { readFileSync } from "node:fs";
 import type { Context } from "hono";
 import { renderToString } from "hono/jsx/dom/server";
 import { describe, expect, it } from "vitest";
-import { readComponentCss } from "../../../__tests__/helpers/component-css.js";
+import {
+  readAuthorCss,
+  readComponentCss,
+  readReaderCss,
+} from "../../../__tests__/helpers/component-css.js";
 import type { MediaView, PostView } from "../../../types.js";
 import { I18nProvider } from "../../../i18n/context.js";
 import { createI18n } from "../../../i18n/i18n.js";
+import { getQuoteLength } from "../../../lib/summary.js";
 import { NoteCard } from "../NoteCard.js";
 import { LinkCard } from "../LinkCard.js";
 import { QuoteCard } from "../QuoteCard.js";
@@ -500,14 +505,12 @@ describe("timeline cards", () => {
     expect(exportCss).toMatch(
       /li\s*\{[\s\S]*margin-top:\s*0\.5em;[\s\S]*margin-bottom:\s*0\.5em;/,
     );
-    // The editor takes these from `.prose` too. What it adds: the paragraph
-    // TipTap wraps a list item in gives up its margin above a nested list, and
-    // a top-level ordered list keeps room for a two-digit marker.
+    // The editor takes these from `.prose` too. What it adds: a gap cursor
+    // between a list item's paragraph and a nested list still clears the
+    // paragraph margin, and a top-level ordered list keeps room for a
+    // two-digit marker.
     expect(uiCss).toMatch(
       /\.compose-tiptap-body\s+\.tiptap\s+>\s+ol\s*\{[^}]*padding-left:\s*2\.25em;/,
-    );
-    expect(uiCss).toContain(
-      ".compose-tiptap-body .tiptap li > p:has(+ :is(ul, ol))",
     );
     expect(uiCss).toMatch(
       /p:has\(\+ \.ProseMirror-gapcursor \+ :is\(ul, ol\)\)\s*\{[^}]*margin-bottom:\s*0;/,
@@ -521,23 +524,43 @@ describe("timeline cards", () => {
     expect(uiCss).toMatch(
       /\.compose-reply-compose-layout\s+\.compose-tiptap-body\s+\.tiptap\s+:is\(ul, ol\)\s+:is\(ul, ol\)\s*\{[^}]*padding-left:\s*1\.5em;[^}]*margin:\s*0\.2em 0;/,
     );
+    expect(uiCss).toMatch(
+      /\.compose-reply-compose-layout[\s\S]*?li\s*>\s*p:first-child\s*\{[^}]*margin-top:\s*0;/,
+    );
+    expect(uiCss).toMatch(
+      /\.compose-reply-compose-layout[\s\S]*?li\s*>\s*p:last-child[\s\S]*?\{[^}]*margin-bottom:\s*0;/,
+    );
+    expect(presetCss).toMatch(/:where\(p:empty\)\s*\{[^}]*min-height:\s*1lh;/);
+    expect(exportCss).toMatch(/p:empty\s*\{[^}]*min-height:\s*1lh;/);
     expect(presetCss).toMatch(
-      /:where\(ol ol\)\s*\{[^}]*list-style-type:\s*lower-alpha;[^}]*margin-top:\s*0\.4em;[^}]*margin-bottom:\s*0\.4em;/,
+      /:where\(:is\(ul, ol\) :is\(ul, ol\)\)\s*\{[^}]*margin-top:\s*0\.4em;[^}]*margin-bottom:\s*0\.4em;/,
+    );
+    expect(presetCss).toMatch(
+      /:where\(ul ul\)\s*\{[^}]*list-style-type:\s*circle;/,
+    );
+    expect(presetCss).toMatch(
+      /:where\(ul ul ul\)\s*\{[^}]*list-style-type:\s*square;/,
+    );
+    expect(presetCss).toMatch(
+      /:where\(ol ol\)\s*\{[^}]*list-style-type:\s*lower-alpha;/,
     );
     expect(presetCss).toMatch(
       /:where\(ol ol ol\)\s*\{[^}]*list-style-type:\s*lower-roman;/,
     );
     expect(exportCss).toMatch(
-      /ol ol\s*\{[^}]*list-style-type:\s*lower-alpha;[^}]*margin-top:\s*0\.4em;[^}]*margin-bottom:\s*0\.4em;/,
+      /:is\(ul, ol\) :is\(ul, ol\)\s*\{[^}]*margin-top:\s*0\.4em;[^}]*margin-bottom:\s*0\.4em;/,
     );
+    expect(exportCss).toMatch(/ul ul\s*\{[^}]*list-style-type:\s*circle;/);
+    expect(exportCss).toMatch(/ul ul ul\s*\{[^}]*list-style-type:\s*square;/);
+    expect(exportCss).toMatch(/ol ol\s*\{[^}]*list-style-type:\s*lower-alpha;/);
     expect(exportCss).toMatch(
       /ol ol ol\s*\{[^}]*list-style-type:\s*lower-roman;/,
     );
     expect(presetCss).toMatch(
-      /:where\(li > p:has\(\+ ol\)\)\s*\{[^}]*margin-bottom:\s*0;/,
+      /:where\(\s*li\s*>\s*p:has\(\s*\+\s*:is\(ul, ol\),\s*\+\s*:is\(\[data-note-break\], #continue\)\s*\+\s*:is\(ul, ol\)\s*\)\s*\)\s*\{[^}]*margin-bottom:\s*0;/,
     );
     expect(exportCss).toMatch(
-      /li > p:has\(\+ ol\)\s*\{[^}]*margin-bottom:\s*0;/,
+      /li > p:has\(\+ :is\(ul, ol\)\)\s*\{[^}]*margin-bottom:\s*0;/,
     );
   });
 
@@ -975,6 +998,65 @@ describe("timeline cards", () => {
     expect(html).not.toContain("data-note-clamp");
   });
 
+  it("clamps long link commentary in place and renders an expand control before media", () => {
+    const post = createPostView({
+      format: "link",
+      title: "Referenced Page",
+      url: "https://example.com/article",
+      bodyHtml: "<p>Intro</p><span data-note-break></span><p>Rest</p>",
+      summaryHasMore: true,
+      media: [
+        createMediaView({
+          url: "/attachments/notes.txt",
+          thumbnailUrl: undefined,
+          mimeType: "text/plain",
+        }),
+      ],
+    });
+
+    const html = renderWithI18n(LinkCard({ post, mode: "feed" }));
+
+    expect(html).toContain("data-note-clamp");
+    expect(html).toContain("data-note-break");
+    expect(html).toContain("data-note-expand");
+    expect(html).toContain('href="/post-1"');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('data-label-more="Read more"');
+    expect(html).toContain('data-label-less="Read less"');
+    expect(html.indexOf("data-note-expand")).toBeLessThan(
+      html.indexOf("data-post-media"),
+    );
+
+    const detailHtml = renderWithI18n(LinkCard({ post, mode: "detail" }));
+    expect(detailHtml).toContain("<p>Rest</p>");
+    expect(detailHtml).not.toContain("data-note-clamp");
+    expect(detailHtml).not.toContain("data-note-expand");
+
+    const fullFeedHtml = renderWithI18n(
+      LinkCard({ post, mode: "feed", display: { showFullBody: true } }),
+    );
+    expect(fullFeedHtml).toContain("<p>Rest</p>");
+    expect(fullFeedHtml).not.toContain("data-note-clamp");
+    expect(fullFeedHtml).not.toContain("data-note-expand");
+  });
+
+  it("renders short link commentary without a clamp or expand control", () => {
+    const post = createPostView({
+      format: "link",
+      title: "Referenced Page",
+      url: "https://example.com/article",
+      bodyHtml: "<p>Quick thought</p>",
+      summaryHasMore: undefined,
+    });
+
+    const html = renderWithI18n(LinkCard({ post, mode: "feed" }));
+
+    expect(html).toContain("<p>Quick thought</p>");
+    expect(html).not.toContain("data-note-clamp");
+    expect(html).not.toContain("data-note-expand");
+    expect(html).not.toContain("feed-continue-link");
+  });
+
   it("moves rated link detail cards into the title block without changing feed ordering", () => {
     const post = createPostView({
       format: "link",
@@ -1057,5 +1139,127 @@ describe("timeline cards", () => {
       QuoteCard({ post: createPostView({ format: "quote" }), mode: "feed" }),
     );
     expect(quoteHtml).toMatch(/<blockquote[^>]*data-post-quote/);
+  });
+
+  it("emits lang alongside data-post-language so :lang() rules match per post", () => {
+    const tagged = renderWithI18n(
+      QuoteCard({
+        post: createPostView({ format: "quote", language: "zh-Hans" }),
+        mode: "feed",
+      }),
+    );
+    expect(tagged).toMatch(
+      /<article[^>]*\blang="zh-Hans"[^>]*\bdata-post-language="zh-Hans"/,
+    );
+
+    const untagged = renderWithI18n(
+      QuoteCard({
+        post: createPostView({ format: "quote", language: undefined }),
+        mode: "feed",
+      }),
+    );
+    expect(untagged).not.toMatch(/<article[^>]*\blang="/);
+    expect(untagged).not.toContain("data-post-language");
+  });
+
+  it("reverts CJK quotes, blockquotes, and titles from text-wrap: pretty to greedy wrap", () => {
+    const presetCss = readFileSync(
+      new URL("../../../preset.css", import.meta.url),
+      "utf8",
+    );
+    const readerCss = readReaderCss();
+    const authorCss = readAuthorCss();
+    const exportCss = readFileSync(
+      new URL(
+        "../../../services/export-theme/styles/main.css",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+
+    expect(presetCss).toMatch(
+      /\.prose blockquote:is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\)\s*\{[^}]*font-style:\s*normal;[^}]*text-wrap:\s*wrap;/,
+    );
+    expect(readerCss).toMatch(
+      /:is\(\s*\.feed-quote-content,\s*\.feed-quote-commentary,\s*\.feed-note-title,\s*\.collection-directory-title\s*\):is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\),[\s\S]*?\.post-detail-title:is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\)\s*\{\s*text-wrap:\s*wrap;\s*\}/,
+    );
+    expect(authorCss).toMatch(
+      /\.compose-quote-text\s*\{[^}]*text-wrap:\s*wrap;/,
+    );
+    expect(authorCss).not.toMatch(
+      /\.compose-quote-text\s*\{[^}]*text-wrap:\s*pretty;/,
+    );
+    expect(exportCss).toMatch(
+      /blockquote:is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\)\s*\{[^}]*font-style:\s*normal;[^}]*text-wrap:\s*wrap;/,
+    );
+    expect(exportCss).toMatch(
+      /:is\(\s*\.post-card-quote-content,\s*\.post-card-quote-commentary,[\s\S]*?\):is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\)\s*\{\s*text-wrap:\s*wrap;\s*\}/,
+    );
+  });
+
+  it("classifies short epigrams vs long passages and scales CJK quotes accordingly", () => {
+    const shortZh = "我们必须犯错误，这样我们才学会同情别人。";
+    const longZh =
+      "我们这一生中最重要的事就是积累回忆。人们很容易不自觉地陷入只顾攒钱的惯性思维，却忘了钱只是手段而非目的。经历就像投资的资金一样，会带来回报。学会好好生活，就意味着学会在储蓄与为经历消费之间取得平衡。";
+    const multiParagraph = "第一句。\n\n第二句。";
+
+    expect(getQuoteLength(shortZh)).toBe("short");
+    expect(getQuoteLength(longZh)).toBe("long");
+    expect(getQuoteLength(multiParagraph)).toBe("long");
+    expect(getQuoteLength("While we wait for life, life passes.")).toBe(
+      "short",
+    );
+
+    const shortHtml = renderWithI18n(
+      QuoteCard({
+        post: createPostView({ format: "quote", quoteText: shortZh }),
+        mode: "feed",
+      }),
+    );
+    expect(shortHtml).toContain('data-quote-length="short"');
+
+    const longHtml = renderWithI18n(
+      QuoteCard({
+        post: createPostView({ format: "quote", quoteText: longZh }),
+        mode: "detail",
+      }),
+    );
+    expect(longHtml).toContain('data-quote-length="long"');
+
+    const compactHtml = renderWithI18n(
+      QuoteCard({
+        post: createPostView({ format: "quote", quoteText: longZh }),
+        mode: "compact",
+      }),
+    );
+    expect(compactHtml).not.toContain("data-quote-length");
+
+    const tokens = readFileSync(
+      new URL("../../../styles/tokens.css", import.meta.url),
+      "utf8",
+    );
+    const readerCss = readReaderCss();
+    const exportCss = readFileSync(
+      new URL(
+        "../../../services/export-theme/styles/main.css",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+
+    // Latin serif faces sit ahead of the CJK fallback so embedded acronyms and
+    // digits inside CJK quotes render in New York / Charter instead of Songti.
+    expect(tokens).toMatch(
+      /--font-serif:\s*"New York Small"[\s\S]*?var\(--font-cjk-serif-fallback\)/,
+    );
+    expect(readerCss).toMatch(
+      /\.feed-quote-content:is\(:lang\(zh\), :lang\(ja\), :lang\(ko\)\)\s*\{[^}]*line-height:\s*1\.72;[^}]*letter-spacing:\s*0\.02em;[^}]*hanging-punctuation:\s*allow-end;/,
+    );
+    expect(readerCss).toMatch(
+      /\.feed-quote-content:where\(\[data-quote-length="long"\]\):is\(\s*:lang\(zh\),\s*:lang\(ja\),\s*:lang\(ko\)\s*\)\s*\{[^}]*line-height:\s*1\.82;/,
+    );
+    expect(exportCss).toMatch(
+      /\.post-card-quote-content:where\(\[data-quote-length="long"\]\):is\(\s*:lang\(zh\),\s*:lang\(ja\),\s*:lang\(ko\)\s*\)\s*\{[^}]*line-height:\s*1\.82;/,
+    );
   });
 });

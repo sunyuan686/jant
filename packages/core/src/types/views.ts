@@ -40,6 +40,8 @@ export interface PostView {
   title?: string;
   /** Pre-sanitized HTML */
   bodyHtml?: string;
+  /** Raw stored TipTap JSON body, used lazily when rendering Markdown views */
+  rawBody?: string;
   /** Unified plain-text preview summary for cards, lists, and meta fallbacks */
   summary?: string;
   /** Pre-computed excerpt, max 160 chars */
@@ -232,6 +234,8 @@ export interface SearchResultView {
   titleHighlighted?: string;
   /** quoteText (truncated) with matched query terms wrapped in <mark> */
   quoteHighlighted?: string;
+  /** True when `snippet` was built from `post.url` rather than body/quote/title */
+  snippetFromUrl?: boolean;
 }
 
 /**

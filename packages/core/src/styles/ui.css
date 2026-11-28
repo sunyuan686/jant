@@ -1127,6 +1127,89 @@
     padding: 1.1rem 1.25rem;
   }
 
+  /* Compact external-link affordances on search results (Link domain eyebrow
+     and Quote source attribution). Kept inline so the external-link arrow sits
+     on the last wrapped line of long domains or URLs. */
+  .search-result-external-link,
+  .search-result-source-link {
+    display: inline;
+    color: var(--site-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--type-xs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+
+  .search-result-external-link {
+    text-decoration: none;
+  }
+
+  .search-result-external-link:hover,
+  .search-result-external-link:focus-visible {
+    color: var(--site-text-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Quote source carries a subtle underline at rest (matching `.feed-quote-source`)
+     so a linked attribution is visually distinct from plain author text. */
+  .search-result-source-link {
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--site-text-secondary) 55%,
+      transparent
+    );
+    text-underline-offset: 3px;
+  }
+
+  .search-result-source-link:hover,
+  .search-result-source-link:focus-visible {
+    color: var(--site-text-primary);
+    text-decoration-color: currentColor;
+  }
+
+  .search-result-external-icon {
+    display: inline-block;
+    width: 0.72rem;
+    height: 0.72rem;
+    margin-left: 0.3rem;
+    vertical-align: -0.1em;
+    flex-shrink: 0;
+  }
+
+  .search-quote-attribution {
+    margin-top: 0.35rem;
+    color: var(--site-text-secondary);
+    font-family: var(--font-ui);
+    font-size: var(--type-xs);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  .search-result-url-snippet {
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in srgb,
+      var(--site-text-secondary) 45%,
+      transparent
+    );
+    text-underline-offset: 3px;
+    transition:
+      color 0.18s ease,
+      text-decoration-color 0.18s ease;
+  }
+
+  .search-result-url-snippet:hover,
+  .search-result-url-snippet:focus-visible {
+    color: var(--site-text-primary);
+    text-decoration-color: currentColor;
+  }
+
   /* --- Sidebar layout (collections pages) -------------------------------- */
 
   .site-container-sidebar {
@@ -2508,16 +2591,17 @@
     text-decoration: underline;
   }
 
-  /* Untitled note expand-in-place. The full body is rendered with a zero-width
-     `data-note-break` marker at the summary boundary; clamping hides only the
-     marker's following siblings, leaving the visible summary untouched so the
-     note grows in place without the page jumping. note-expand.ts toggles
+  /* Untitled note & link commentary expand-in-place. The full body is rendered
+     with a zero-width `data-note-break` marker at the summary boundary (either
+     between top-level blocks or inside a list or blockquote); clamping hides
+     everything after the marker and after any ancestor container that holds it,
+     so the post grows in place without jumping. note-expand.ts toggles
      `data-note-clamp` to reveal/hide the tail. */
   [data-note-break] {
     display: none;
   }
 
-  [data-note-clamp] [data-note-break] ~ * {
+  [data-note-clamp] :is([data-note-break], :has([data-note-break])) ~ * {
     display: none;
   }
 
@@ -2629,6 +2713,339 @@
       var(--site-reading-meta) 74%,
       var(--site-divider)
     );
+  }
+
+  /* --- Post headings & automatic table of contents ----------------------- */
+
+  [data-post-heading] {
+    scroll-margin-block-start: var(--space-2xl);
+  }
+
+  [data-post-heading]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .post-toc {
+    color: var(--site-reading-meta);
+    font-size: var(--type-ui-hint);
+  }
+
+  /* No-JS fallback: keep the semantic directory accessible above the post. */
+  .post-toc:not([data-ready]) {
+    margin-block-end: var(--space-xl);
+  }
+
+  .post-toc:not([data-ready]) .post-toc-trigger {
+    display: none;
+  }
+
+  /* Short posts that fit comfortably on one screen keep the page quiet. */
+  .post-toc[data-ready]:not([data-toc-active]) {
+    display: none;
+  }
+
+  .post-toc-title {
+    margin: 0 0 0.45rem;
+    padding-inline: 0.625rem;
+    font-size: var(--type-ui-caption);
+    font-weight: var(--fw-medium);
+    letter-spacing: 0.02em;
+    color: var(--site-reading-meta);
+  }
+
+  .post-toc-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .post-toc-item a {
+    position: relative;
+    display: block;
+    padding: 0.35rem 0.625rem;
+    border-radius: var(--radius);
+    color: var(--site-reading-meta);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+
+  .post-toc-item[data-depth="1"] a {
+    padding-inline-start: 1.25rem;
+  }
+
+  .post-toc-item[data-depth="2"] a {
+    padding-inline-start: 1.875rem;
+  }
+
+  .post-toc-item a:is(:hover, :focus-visible) {
+    color: var(--site-reading-body);
+    background-color: color-mix(
+      in srgb,
+      var(--site-reading-meta) 8%,
+      transparent
+    );
+  }
+
+  .post-toc-item a[aria-current="location"] {
+    color: var(--site-reading-body);
+    font-weight: var(--fw-medium);
+  }
+
+  .post-toc-item a[aria-current="location"]::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0.125rem;
+    inset-block: 0.4rem;
+    inline-size: 2px;
+    border-radius: 999px;
+    background-color: var(--site-reading-body);
+  }
+
+  /* Wide desktop with hover: quiet left-margin tick-bar minimap that unfolds
+     into a floating card on hover or keyboard activation. Sits in the left
+     gutter so it never competes with the right-side Tufte footnote rail. */
+  .post-toc[data-ready][data-toc-active] {
+    position: sticky;
+    inset-block-start: 24vh;
+    inline-size: 0;
+    block-size: 0;
+    margin: 0;
+    z-index: 25;
+  }
+
+  .post-toc[data-ready][data-toc-active] .post-toc-trigger {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: calc(var(--space-xl) + 0.5rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.75rem 1rem 0.75rem 0.75rem;
+    margin-block-start: -0.75rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--site-reading-meta);
+    cursor: pointer;
+  }
+
+  .post-toc[data-ready][data-toc-active] .post-toc-trigger:focus-visible {
+    outline: 1.5px solid
+      color-mix(in srgb, var(--site-text-primary) 24%, transparent);
+    outline-offset: 2px;
+  }
+
+  .post-toc[data-ready][data-toc-active] .post-toc-fab-icon {
+    display: none;
+  }
+
+  .post-toc[data-ready][data-toc-active] .post-toc-ticks {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    max-block-size: 46dvh;
+    overflow: hidden;
+    transition: opacity 0.16s ease;
+  }
+
+  .post-toc[data-ready][data-toc-active][data-dense] .post-toc-ticks {
+    gap: 6px;
+  }
+
+  .post-toc[data-ready][data-toc-active][data-open] .post-toc-ticks {
+    opacity: 0;
+  }
+
+  .post-toc-tick {
+    display: block;
+    block-size: 2px;
+    border-radius: 999px;
+    background-color: color-mix(
+      in srgb,
+      var(--site-reading-meta) 36%,
+      transparent
+    );
+    transition:
+      background-color 0.2s ease,
+      inline-size 0.2s ease;
+  }
+
+  .post-toc-tick[data-depth="0"] {
+    inline-size: 18px;
+  }
+
+  .post-toc-tick[data-depth="1"] {
+    inline-size: 12px;
+  }
+
+  .post-toc-tick[data-depth="2"] {
+    inline-size: 8px;
+  }
+
+  .post-toc-trigger:hover .post-toc-tick {
+    background-color: color-mix(
+      in srgb,
+      var(--site-reading-meta) 58%,
+      transparent
+    );
+  }
+
+  .post-toc-tick[data-active] {
+    background-color: var(--site-reading-body);
+  }
+
+  .post-toc-tick[data-active][data-depth="0"] {
+    inline-size: 22px;
+  }
+
+  .post-toc-tick[data-active][data-depth="1"] {
+    inline-size: 16px;
+  }
+
+  .post-toc-tick[data-active][data-depth="2"] {
+    inline-size: 12px;
+  }
+
+  .post-toc[data-ready][data-toc-active] .post-toc-panel {
+    position: absolute;
+    inset-block-start: -0.75rem;
+    inset-inline-start: -5.5rem;
+    inline-size: min(16rem, calc(100vw - 2rem));
+    max-block-size: min(64dvh, 28rem);
+    padding: 0.75rem 0.5rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 0.5px solid
+      color-mix(in srgb, var(--site-text-primary) 12%, transparent);
+    border-radius: var(--radius-lg, 0.75rem);
+    background: color-mix(
+      in srgb,
+      var(--site-page-bg) 94%,
+      var(--site-subtle-bg) 6%
+    );
+    box-shadow: 0 12px 32px
+      color-mix(in srgb, var(--site-text-primary) 10%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate3d(-4px, 0, 0) scale(0.98);
+    transform-origin: left top;
+    transition:
+      opacity 0.16s ease,
+      transform 0.16s ease,
+      visibility 0.16s ease;
+  }
+
+  .post-toc[data-ready][data-toc-active][data-open] .post-toc-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  /* Narrow screens & touch devices: out-of-flow bottom-right frosted trigger
+     (matching Jant's floating button language) so it adds no orphan row above
+     the title and never covers top-right body text while scrolling. */
+  @media (max-width: 1024px), (hover: none) {
+    .post-toc[data-ready][data-toc-active] {
+      position: fixed;
+      inset-block-start: auto;
+      inset-block-end: max(1.5rem, calc(env(safe-area-inset-bottom) + 1rem));
+      inset-inline-end: max(1rem, calc(env(safe-area-inset-right) + 0.75rem));
+      inline-size: auto;
+      block-size: auto;
+      z-index: 34;
+      transition: opacity 0.2s ease;
+    }
+
+    body:has(dialog[open]) .post-toc[data-ready],
+    body:has(.site-nav-drawer[aria-hidden="false"]) .post-toc[data-ready] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-ticks {
+      display: none;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-fab-icon {
+      display: block;
+      inline-size: 1.1rem;
+      block-size: 1.1rem;
+      opacity: 0.84;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-trigger {
+      position: static;
+      inset: auto;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      margin: 0;
+      padding: 0;
+      justify-content: center;
+      border: 0.5px solid
+        color-mix(in srgb, var(--site-text-primary) 12%, transparent);
+      border-radius: 999px;
+      background: color-mix(
+        in srgb,
+        var(--site-page-bg) 90%,
+        var(--site-subtle-bg) 10%
+      );
+      color: var(--site-text-primary);
+      box-shadow: 0 12px 28px
+        color-mix(in srgb, var(--site-text-primary) 10%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease,
+        transform 0.16s ease;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-trigger:active {
+      transform: scale(0.96);
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-panel {
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 0.625rem);
+      inset-inline-start: auto;
+      inset-inline-end: 0;
+      inline-size: min(17.5rem, calc(100vw - 2rem));
+      max-block-size: min(58dvh, 24rem);
+      transform: translate3d(0, 6px, 0) scale(0.98);
+      transform-origin: right bottom;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-item a {
+      padding-block: 0.45rem;
+      font-size: var(--type-ui-control);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .post-toc[data-ready][data-toc-active] .post-toc-panel,
+    .post-toc-tick,
+    .post-toc-item a {
+      transition: none;
+    }
+
+    .post-toc[data-ready][data-toc-active] .post-toc-panel {
+      transform: none;
+    }
+  }
+
+  @media print {
+    .post-toc {
+      display: none !important;
+    }
   }
 
   /* --- Semantic footnotes with Tufte presentation ------------------------ */
@@ -3279,11 +3696,44 @@
     position: relative;
     padding-left: 0;
     font-family: var(--font-serif);
-    color: var(--site-text-primary);
+    color: color-mix(
+      in oklch,
+      var(--site-text-primary) 90%,
+      var(--site-page-bg)
+    );
     font-size: var(--type-content-quote);
     line-height: var(--type-content-quote-leading);
     white-space: pre-line;
     text-wrap: pretty;
+  }
+
+  /* Longer passages and multi-paragraph excerpts read as calm book pages
+     rather than headline-sized pull-quotes. `:where()` keeps specificity low
+     so embedded contexts (such as `.compose-reply-context-body`) still win. */
+  .feed-quote-content:where([data-quote-length="long"]) {
+    font-size: var(--type-content-quote-long);
+    line-height: var(--type-content-quote-long-leading);
+  }
+
+  /* CJK Han glyphs fill the full em box, so Latin's 1.16x / 1.4 pull-quote
+     scale packs Chinese quotes into a dense block. Step optical size down,
+     open leading to book rhythm, add subtle Song tracking, and let Safari
+     hang trailing punctuation at the right margin. */
+  .feed-quote-content:is(:lang(zh), :lang(ja), :lang(ko)) {
+    font-size: calc(var(--type-content-body) * 1.1);
+    line-height: 1.72;
+    letter-spacing: 0.02em;
+    hanging-punctuation: allow-end;
+    text-spacing-trim: normal;
+  }
+
+  .feed-quote-content:where([data-quote-length="long"]):is(
+      :lang(zh),
+      :lang(ja),
+      :lang(ko)
+    ) {
+    font-size: calc(var(--type-content-body) * 1.03);
+    line-height: 1.82;
   }
 
   .feed-quote-post .feed-quote {
@@ -3314,11 +3764,11 @@
 
   .feed-quote-mark {
     position: relative;
-    width: 1.7rem;
-    margin-bottom: -0.1rem;
+    width: 1.6rem;
+    margin-bottom: 0.4rem;
     margin-left: -0.04rem;
-    color: color-mix(in srgb, var(--site-accent) 14%, var(--site-divider));
-    opacity: 0.66;
+    color: color-mix(in srgb, var(--site-accent) 18%, var(--site-divider));
+    opacity: 0.62;
   }
 
   .feed-quote-attribution {
@@ -3377,6 +3827,21 @@
       var(--site-text-primary)
     );
     text-wrap: pretty;
+  }
+
+  /* CJK scripts set on a square grid where greedy wrapping fills each line
+     cleanly to the margin. Safari's whole-paragraph `text-wrap: pretty` pulls
+     earlier lines short to flatten the rag — leaving a wide dead gap on the
+     right and breaking mid-word, most noticeably on narrow phone quotes. */
+  :is(
+    .feed-quote-content,
+    .feed-quote-commentary,
+    .feed-note-title,
+    .collection-directory-title
+  ):is(:lang(zh), :lang(ja), :lang(ko)),
+  :is(.thread-group-detail, .post-detail)
+    .post-detail-title:is(:lang(zh), :lang(ja), :lang(ko)) {
+    text-wrap: wrap;
   }
 
   .feed-quote-commentary::before {
@@ -3885,10 +4350,18 @@
     max-width: min(21rem, calc(100vw - 1.25rem));
   }
 
+  .post-menu-surface .post-menu-panel {
+    margin: 0;
+    padding: 0;
+  }
+
   .post-menu-panel {
+    display: flex;
+    flex-direction: column;
     width: min(15rem, calc(100vw - 1.25rem));
     min-width: min(15rem, calc(100vw - 1.25rem));
     max-width: min(17rem, calc(100vw - 1.25rem));
+    max-height: var(--post-menu-max-height, calc(100dvh - 1.5rem));
     padding: 0;
     border-radius: 1.75rem;
     border: 1px solid color-mix(in srgb, var(--site-divider) 74%, white 26%);
@@ -3906,12 +4379,15 @@
   .post-menu-view {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 0;
   }
 
   .post-menu-panel-header {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 0.65rem;
     padding: 0.95rem 1rem 0.78rem;
     border-bottom: 1px solid
@@ -3960,7 +4436,12 @@
   .post-menu-list {
     display: flex;
     flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
     gap: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 0.18rem 0 0.24rem;
   }
 
@@ -4335,6 +4816,7 @@
   .post-menu-picker-search {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 0.55rem;
     margin: 0.4rem 0.15rem 0.45rem;
     padding: 0.65rem 0.78rem;
@@ -4363,8 +4845,12 @@
   }
 
   .post-menu-picker-list {
+    flex: 1 1 auto;
+    min-height: 0;
     max-height: 240px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: 0 0.15rem;
   }
 
@@ -4463,6 +4949,7 @@
   }
 
   .post-menu-picker-footer {
+    flex-shrink: 0;
     margin-top: 0.35rem;
     padding: 0.35rem 0.22rem 0.12rem;
     border-top: 1px solid
@@ -4825,12 +5312,12 @@
     .post-menu-panel [role="menuitemradio"],
     .post-menu-picker-option,
     .post-menu-picker-add {
-      min-height: 3.25rem;
+      min-height: 2.95rem;
     }
 
-    /* Grows with the rows around it, which the rule above just made taller. */
+    /* Grows with the rows around it, keeping secondary row actions balanced. */
     .post-menu-panel .post-menu-row .post-menu-row-action {
-      min-height: 2.75rem;
+      min-height: 2.5rem;
       padding: 0 0.75rem;
     }
 
@@ -4838,13 +5325,117 @@
     .post-menu-item-trailing,
     .post-menu-picker-icon,
     .post-menu-picker-marker {
-      width: 1.45rem;
-      height: 1.45rem;
+      width: 1.3rem;
+      height: 1.3rem;
     }
 
     .post-menu-picker-search {
       margin-bottom: 0.55rem;
       padding: 0.78rem 0.9rem;
+    }
+  }
+
+  @keyframes post-menu-backdrop-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes post-menu-sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  /* On phones the post menu rises from the bottom edge as an action sheet so
+     long author menus never collide with the top of the page (e.g. a pinned
+     post at scrollY = 0) and every action stays in thumb reach. */
+  @media (max-width: 699px) {
+    .post-menu-backdrop {
+      background: rgba(0, 0, 0, 0.32);
+      touch-action: none;
+      animation: post-menu-backdrop-in 0.2s ease both;
+    }
+
+    .dropdown-menu.post-menu-surface {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 100;
+      display: flex;
+      width: 100%;
+      transform: none;
+      animation: post-menu-sheet-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .post-menu-surface .post-menu-panel,
+    .post-menu-surface .post-menu-panel:has(.post-menu-collection-picker),
+    .post-menu-surface .post-menu-panel:has(.post-menu-language-panel) {
+      width: 100%;
+      min-width: 0;
+      max-width: none;
+      max-height: min(85dvh, calc(100dvh - 1.5rem));
+      border-radius: 1.5rem 1.5rem 0 0;
+      border-bottom: none;
+      border-inline: none;
+      margin: 0;
+      padding: 0 0 max(0.5rem, env(safe-area-inset-bottom));
+      box-shadow: 0 -16px 40px -24px rgba(15, 23, 42, 0.28);
+    }
+
+    .post-menu-surface .post-menu-panel::before {
+      content: "";
+      display: block;
+      flex-shrink: 0;
+      width: 2.25rem;
+      height: 0.25rem;
+      margin: 0.55rem auto 0.2rem;
+      border-radius: 999px;
+      background: color-mix(
+        in srgb,
+        var(--site-text-secondary) 28%,
+        transparent
+      );
+    }
+
+    .post-menu-surface .post-menu-panel-header {
+      padding: 0.55rem 1rem 0.75rem;
+    }
+
+    .post-menu-surface .post-menu-section {
+      padding: 0 0.5rem;
+    }
+
+    .post-menu-surface .post-menu-section + .post-menu-section {
+      margin-top: 0.05rem;
+      padding-top: 0.2rem;
+    }
+
+    .post-menu-surface .post-menu-picker-search {
+      margin: 0.45rem 0.65rem 0.45rem;
+    }
+
+    .post-menu-surface .post-menu-picker-list {
+      max-height: min(45dvh, 22rem);
+      padding: 0 0.5rem;
+    }
+
+    .post-menu-surface .post-menu-picker-footer {
+      padding: 0.35rem 0.5rem 0.12rem;
+    }
+  }
+
+  @media (max-width: 699px) and (prefers-reduced-motion: reduce) {
+    .post-menu-backdrop,
+    .dropdown-menu.post-menu-surface {
+      animation: none;
     }
   }
 
@@ -5007,109 +5598,6 @@
     color: var(--muted-foreground);
   }
 
-  .smart-condition-rows {
-    display: flex;
-    flex-direction: column;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
-  }
-
-  .smart-condition-row {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 0.4rem 0.75rem;
-    padding: 0.4rem 0.4rem 0.4rem 0.7rem;
-  }
-
-  .smart-condition-row + .smart-condition-row {
-    border-top: 1px solid var(--border);
-  }
-
-  .smart-condition-label {
-    display: flex;
-    align-items: center;
-    min-height: var(--smart-condition-line);
-    font-family: var(--font-ui);
-    font-size: var(--type-ui-hint);
-    color: var(--site-text-secondary);
-  }
-
-  .smart-condition-control {
-    min-width: 0;
-  }
-
-  .smart-condition-select {
-    max-width: 100%;
-  }
-
-  /* Scoped past BaseCoat's `.input[type=number]`, which is full width. */
-  .smart-condition-control .smart-condition-year {
-    width: 7rem;
-  }
-
-  /* Taller than a `size-8` icon button so it centres on the control beside it. */
-  .smart-condition-remove {
-    height: var(--smart-condition-line);
-    color: var(--site-text-secondary);
-    cursor: pointer;
-  }
-
-  .smart-condition-remove:hover,
-  .smart-condition-remove:focus-visible {
-    color: var(--destructive);
-  }
-
-  .smart-condition-media {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.45rem;
-  }
-
-  .smart-condition-media-kinds {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem 0.9rem;
-    padding-bottom: 0.2rem;
-  }
-
-  .smart-condition-kind {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-family: var(--font-ui);
-    font-size: var(--type-ui-hint);
-    cursor: pointer;
-  }
-
-  .smart-condition-kind input {
-    cursor: pointer;
-  }
-
-  .smart-condition-add {
-    position: relative;
-  }
-
-  /* Full width, under the rows: it reads as the next row, which is what it is. */
-  .smart-condition-add-trigger {
-    width: 100%;
-  }
-
-  .smart-condition-add-trigger[disabled] {
-    cursor: not-allowed;
-  }
-
-  /* The shared menu, anchored to this trigger's left edge and capped so a long
-     list cannot outgrow the scrolling body it opens inside. */
-  .smart-condition-menu {
-    right: auto;
-    left: 0;
-    max-height: 15rem;
-    overflow-y: auto;
-  }
-
   .smart-collection-display {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5126,15 +5614,6 @@
      and the next person to change the root would have moved one and not the
      other. Stated in the ledger's own unit. */
   @media (max-width: 480px) {
-    .smart-condition-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .smart-condition-label {
-      grid-column: 1 / -1;
-      min-height: 0;
-    }
-
     .smart-collection-display {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -6932,4 +7411,93 @@
 .collection-page-description,
 .collection-page-description p {
   line-height: 1.5;
+}
+
+/*
+ * Post heading copy-link anchors.
+ * Kept outside @layer components so text-decoration and color cleanly override
+ * the unlayered `.prose a` rule. Zero inline-size keeps the anchor from
+ * reserving line width, so a heading that fills one line never wraps or gains
+ * a phantom blank second line for an invisible `#`.
+ */
+.prose a.heading-anchor {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+  inline-size: 0;
+  block-size: 1em;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  color: var(--site-reading-meta);
+  text-decoration: none;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 0.16s ease,
+    color 0.16s ease;
+}
+
+.prose a.heading-anchor::after {
+  content: "";
+  position: absolute;
+  inset-block: -0.15em;
+  inset-inline-start: 0;
+  inline-size: 1.35em;
+  border-radius: var(--radius);
+}
+
+.prose a.heading-anchor:focus-visible {
+  outline: none;
+}
+
+.prose a.heading-anchor:focus-visible::after {
+  outline: 1.5px solid
+    color-mix(in srgb, var(--site-text-primary) 28%, transparent);
+  outline-offset: 1px;
+}
+
+.prose a.heading-anchor svg {
+  position: absolute;
+  inset-inline-start: 0.28em;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 0.66em;
+  block-size: 0.66em;
+}
+
+.prose a.heading-anchor .heading-anchor-hash,
+.prose a.heading-anchor .heading-anchor-check {
+  transition: opacity 0.15s ease;
+}
+
+.prose a.heading-anchor .heading-anchor-check {
+  opacity: 0;
+}
+
+.prose a.heading-anchor[data-copied] .heading-anchor-hash {
+  opacity: 0;
+}
+
+.prose a.heading-anchor[data-copied] .heading-anchor-check {
+  opacity: 1;
+}
+
+.prose
+  :where([data-post-heading]:is(:hover, :focus-within, :target))
+  a.heading-anchor,
+.prose a.heading-anchor:is(:focus-visible, [data-copied]) {
+  opacity: 0.6;
+}
+
+.prose a.heading-anchor:is(:hover, :focus-visible, [data-copied]) {
+  opacity: 1;
+  color: var(--site-reading-body);
+  text-decoration: none;
+}
+
+@media print {
+  .prose a.heading-anchor {
+    display: none !important;
+  }
 }
