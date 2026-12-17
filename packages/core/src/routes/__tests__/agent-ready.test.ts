@@ -270,6 +270,9 @@ describe("AI agent-ready surface", () => {
     expect(homeHtml).toContain(
       '<link rel="alternate" type="text/markdown" href="/latest.md"/>',
     );
+    expect(homeHtml).toContain(
+      '<link rel="describedby" type="text/markdown" href="/skill.md"/>',
+    );
   });
 
   it("serves native Markdown via Accept: text/markdown and explicit .md routes across posts, threads, collections, and /llms.txt", async () => {
@@ -431,6 +434,7 @@ describe("AI agent-ready surface", () => {
     expect(tools.map((t) => t.name)).toEqual([
       "jant_public_threads_list",
       "jant_public_thread_get",
+      "jant_public_thread_related",
       "jant_public_collections_list",
       "jant_public_posts_search",
     ]);

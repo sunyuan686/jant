@@ -8,6 +8,7 @@ import {
   pgTable,
   text,
   integer,
+  real,
   boolean,
   timestamp,
   primaryKey,
@@ -39,6 +40,8 @@ import {
   SYSTEM_NAV_KEY_VALUES,
   UPLOAD_SESSION_STATES,
   VISIBILITIES,
+  WANDER_EMBEDDING_STATUSES,
+  WANDER_NEIGHBOR_SCOPES,
 } from "../../types/constants.js";
 
 /**
@@ -182,6 +185,13 @@ export const posts = pgTable(
     bodyHtml: text("body_html"),
     bodyHtmlVersion: integer("body_html_version").notNull().default(1),
     bodyText: text("body_text"),
+    /**
+     * Words the post publishes, as Publishing stats counts them
+     * (`lib/word-count.ts`). Written with every create and update; NULL until
+     * a row written another way (an older version, a snapshot import) is
+     * counted, which Publishing stats does the first time it reads the row.
+     */
+    wordCount: integer("word_count"),
     quoteText: text("quote_text"),
     summary: text("summary"),
     searchText: text("search_text").generatedAlwaysAs(
@@ -193,7 +203,7 @@ export const posts = pgTable(
           setweight(to_tsvector('simple', coalesce("quote_text", '')), 'B') ||
           setweight(to_tsvector('simple', coalesce("body_text", '')), 'C')`,
     ),
-    rating: integer("rating"),
+    rating: real("rating"),
     previewImageKey: text("preview_image_key"),
     previewKind: text("preview_kind"),
     previewProvider: text("preview_provider"),
@@ -1196,6 +1206,7 @@ export const viewCounts = pgTable(
     primaryKey({
       columns: [table.siteId, table.day, table.page, table.referrer],
     }),
+    index("idx_view_count_day_site").on(table.day, table.siteId),
   ],
 );
 
@@ -1254,5 +1265,76 @@ export const oauthCodes = pgTable(
   (table) => [
     index("idx_oauth_code_site_id").on(table.siteId),
     index("idx_oauth_code_client_id").on(table.clientId),
+  ],
+);
+
+// =============================================================================
+// Wander — Semantic Embeddings & Precomputed Neighbors
+// =============================================================================
+
+export const threadEmbeddings = pgTable(
+  "thread_embedding",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    threadId: text("thread_id").notNull(),
+    language: text("language"),
+    contentHash: text("content_hash").notNull(),
+    model: text("model").notNull(),
+    dimensions: integer("dimensions").notNull(),
+    vector: text("vector").notNull(),
+    status: text("status", {
+      enum: WANDER_EMBEDDING_STATUSES,
+    })
+      .notNull()
+      .default("ready"),
+    lastError: text("last_error"),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.siteId, table.threadId] }),
+    index("idx_thread_embedding_site_status").on(table.siteId, table.status),
+    check(
+      "chk_thread_embedding_status",
+      sql`${table.status} IN (${sqlTextEnum(WANDER_EMBEDDING_STATUSES)})`,
+    ),
+  ],
+);
+
+export const threadNeighbors = pgTable(
+  "thread_neighbor",
+  {
+    siteId: text("site_id")
+      .notNull()
+      .references(() => sites.id, { onDelete: "cascade" }),
+    sourceThreadId: text("source_thread_id").notNull(),
+    targetThreadId: text("target_thread_id").notNull(),
+    scope: text("scope", {
+      enum: WANDER_NEIGHBOR_SCOPES,
+    }).notNull(),
+    score: integer("score").notNull(),
+    rank: integer("rank").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (table) => [
+    primaryKey({
+      columns: [
+        table.siteId,
+        table.sourceThreadId,
+        table.scope,
+        table.targetThreadId,
+      ],
+    }),
+    index("idx_thread_neighbor_source_scope_rank").on(
+      table.siteId,
+      table.sourceThreadId,
+      table.scope,
+      table.rank,
+    ),
+    check(
+      "chk_thread_neighbor_scope",
+      sql`${table.scope} IN (${sqlTextEnum(WANDER_NEIGHBOR_SCOPES)})`,
+    ),
   ],
 );

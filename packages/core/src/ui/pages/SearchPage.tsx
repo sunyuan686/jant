@@ -80,41 +80,67 @@ const SearchResultCard: FC<{
 
   // ── Link ──────────────────────────────────────────────────────────────────
   if (post.format === "link") {
+    const hasTitle = Boolean(titleHighlighted ?? post.title);
+    const faviconEl = post.previewIconUrl && (
+      <img
+        src={post.previewIconUrl}
+        alt=""
+        width={14}
+        height={14}
+        loading="lazy"
+        decoding="async"
+        class="search-result-external-favicon"
+      />
+    );
     return (
       <article {...postAttrs}>
         {safeUrl && (
           <div class="mb-1">
-            <a
-              href={safeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="search-result-external-link"
-            >
-              <span>{externalLabel}</span>
-              <Icon name="link-domain" class="search-result-external-icon" />
-            </a>
-          </div>
-        )}
-        {(titleHighlighted ?? post.title) && (
-          <h3 class="font-semibold text-lg mb-1">
-            {titleHighlighted ? (
-              <a
-                href={safeUrl || post.permalink}
-                target={safeUrl ? "_blank" : undefined}
-                rel={safeUrl ? "noopener noreferrer" : undefined}
-                class="hover:underline"
-                dangerouslySetInnerHTML={{ __html: titleHighlighted }}
-              />
+            {hasTitle ? (
+              <span class="search-result-external-meta">
+                {faviconEl}
+                <span>{externalLabel}</span>
+              </span>
             ) : (
               <a
-                href={safeUrl || post.permalink}
-                target={safeUrl ? "_blank" : undefined}
-                rel={safeUrl ? "noopener noreferrer" : undefined}
-                class="hover:underline"
+                href={safeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="search-result-external-link"
               >
-                {post.title}
+                {faviconEl}
+                <span>{externalLabel}</span>
+                <Icon
+                  name="link-title-arrow"
+                  class="search-result-external-icon"
+                />
               </a>
             )}
+          </div>
+        )}
+        {hasTitle && (
+          <h3 class="search-page-result-title">
+            <a
+              href={safeUrl || post.permalink}
+              target={safeUrl ? "_blank" : undefined}
+              rel={safeUrl ? "noopener noreferrer" : undefined}
+              class="feed-link-title-link"
+            >
+              {titleHighlighted ? (
+                <span
+                  class="feed-link-title-text"
+                  dangerouslySetInnerHTML={{ __html: titleHighlighted }}
+                />
+              ) : (
+                <span class="feed-link-title-text">{post.title}</span>
+              )}
+              {safeUrl && (
+                <>
+                  {"\u2060"}
+                  <Icon name="link-title-arrow" class="feed-link-title-arrow" />
+                </>
+              )}
+            </a>
           </h3>
         )}
         {snippet && (
@@ -196,7 +222,7 @@ const SearchResultCard: FC<{
   if (post.title) {
     return (
       <article {...postAttrs}>
-        <h3 class="font-semibold text-lg mb-1">
+        <h3 class="search-page-result-title">
           {titleHighlighted ? (
             <a
               href={post.permalink}
@@ -257,7 +283,7 @@ export const SearchPage: FC<SearchPageProps> = ({
 
   return (
     <div class="search-page py-6">
-      <h1 class="text-2xl font-semibold mb-6">
+      <h1 class="search-page-title">
         {i18n._(
           msg({
             message: "Search",
@@ -272,11 +298,27 @@ export const SearchPage: FC<SearchPageProps> = ({
         action={toPublicPath("/search", basePath)}
         class="mb-8"
       >
-        <div class="flex gap-2">
+        <div class="search-page-field">
+          <svg
+            class="search-page-field-icon"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.35-4.35" />
+          </svg>
           <input
             type="search"
             name="q"
-            class="input flex-1"
+            class="search-page-input"
             placeholder={i18n._(
               msg({
                 message: "Search posts...",
@@ -286,7 +328,7 @@ export const SearchPage: FC<SearchPageProps> = ({
             value={query}
             autofocus={!query}
           />
-          <button type="submit" class="btn">
+          <button type="submit" class="search-page-submit">
             {i18n._(
               msg({
                 message: "Search",

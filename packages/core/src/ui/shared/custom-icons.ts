@@ -73,11 +73,17 @@ const CUSTOM_SYMBOLS = {
     viewBox: "0 0 24 24",
     inner: `<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 0 0 3 8.25v10.5A2.25 2.25 0 0 0 5.25 21h10.5A2.25 2.25 0 0 0 18 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />`,
   },
+  // Fine northeast arrow for external link titles (tight viewBox and hairline
+  // stroke so it pairs cleanly with editorial heading typography).
+  "link-title-arrow": {
+    viewBox: "0 0 12 12",
+    inner: `<path fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" d="M3.75 2.25h6v6M2.25 9.75l7.5-7.5" />`,
+  },
   // Video preview play button overlay (YouTube-style, fixed colors).
   "link-preview-play": {
-    viewBox: "0 0 68 48",
+    viewBox: "0 0 48 48",
     inner:
-      '<path class="link-preview-play-bg" fill="rgba(0,0,0,.65)" d="M66.52 7.74c-.78-2.93-2.49-5.41-5.42-6.19C55.79.13 34 0 34 0S12.21.13 6.9 1.55C3.97 2.33 2.27 4.81 1.48 7.74.06 13.05 0 24 0 24s.06 10.95 1.48 16.26c.78 2.93 2.49 5.41 5.42 6.19C12.21 47.87 34 48 34 48s21.79-.13 27.1-1.55c2.93-.78 4.64-3.26 5.42-6.19C67.94 34.95 68 24 68 24s-.06-10.95-1.48-16.26z" /><path fill="#fff" d="M45 24L27 14v20" />',
+      '<circle class="link-preview-play-bg" cx="24" cy="24" r="22.5" fill="rgba(0,0,0,.42)" stroke="rgba(255,255,255,.45)" stroke-width="1" /><path fill="rgba(255,255,255,.95)" d="M20.5 16.5v15l12-7.5z" />',
   },
   // Small play triangle (for provider badge).
   "link-preview-badge-play": {
@@ -161,7 +167,7 @@ export function getCustomSymbol(name: CustomIconName): CustomSymbol {
  * @param name - Icon name
  * @returns The custom symbol's viewBox, or Lucide's "0 0 24 24"
  * @example
- * getIconViewBox("link-preview-play"); // "0 0 68 48"
+ * getIconViewBox("link-preview-play"); // "0 0 48 48"
  */
 export function getIconViewBox(name: IconName): string {
   return isCustomIconName(name) ? CUSTOM_SYMBOLS[name].viewBox : LUCIDE_VIEWBOX;

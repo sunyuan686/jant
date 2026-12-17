@@ -1,36 +1,74 @@
 # Stats
 
-Jant counts page views and shows them under **Settings → Stats**: today by the hour, or the last 7 or 30 days by the day; the ten most-viewed pages in that window (posts, collections, the home page, the archive), ranked, with a bar for each one's share; and where readers came from. Open any page in the list to see its own numbers, or any referrer to see the pages it sent readers to.
+Settings has two stats pages: **Publishing stats** counts the posts you publish and the words in them, and **Traffic stats** counts page views.
 
-The counts are the whole record. Jant stores nothing about any reader, sets no cookie, and sends nothing to anyone else. Counts older than 30 days are deleted, and the hours of a day the day after. There is no lifetime total and no comparison with the window before.
+## Publishing stats
 
-While the day counting began falls inside the window, the total says since when, and the chart starts on that day.
+**Settings → Publishing stats** counts your published posts and their words one year at a time, or across all years via **All** beside the year switcher. The arrows switch years, and **Share as image** in the toolbar saves or copies a card of the selected view.
 
-## What counts as a view
+- **Calendar**: one square per day, darker on days with more posts. Hover a day for its counts.
+- **Writing rhythm**: a 24-hour bar chart of when you publish in the site's time zone, with your busiest part of the day.
+- **By format**: a proportional strip of titled Notes, untitled Notes, Links, and Quotes. Select any format to open the Archive filtered to that format and year.
+- **Top collections, shared sites, and most quoted**: ranked lists from public and hidden-from-Latest posts, shown whenever the period has entries for them.
+- **By month**: a 12-month mirror chart comparing monthly posts above the axis and words below. Hover any month for its exact counts.
+- **By year**: paired post and word bars for every year since your first post. Select a year to open it.
 
-A view is a page a reader kept in front of them: the home page, a post, a collection, the archive, `/featured`, or `/subscribe`, open for five seconds, or sooner when the reader scrolls, taps, or presses a key. The page's own script then tells your site once; the message names the page and where the reader came from, nothing about the reader. Feeds, search, and anything you open while signed in do not count. Neither do crawlers, link previews, prefetches, and automated browsers, which leave a page long before five seconds. A reader with scripts turned off is not counted.
+Published replies and private posts count toward totals, the calendar, highlights, and the 24-hour rhythm; drafts and scheduled posts do not. Private and unlisted posts never appear in top collections, shared sites, or most quoted. Days, hours, months, and years follow the site's time zone.
 
-A post's number is how often its page was opened, plus how often it was read in full in a list without being opened: on the home page, in a collection, on `/featured`, or in the archive's list view. Read in full means every part of it was on screen, nothing of it was left folded, every item of a media row that scrolls sideways was seen, and it stayed in view long enough to read its text. A titled post shows only an excerpt in a list, so only its page counts.
+Words include a Note's or Link's title and body, and a Quote's quoted text and body. URLs, link destinations, and a Quote's author are not counted. Chinese and Japanese characters count one word each; other text counts words between spaces and punctuation.
 
-A Thread counts as one post, listed under its first: opening any of its posts counts toward it, and so does reading all of it in a list. A Thread too long to show whole in a list counts only when opened. One page load counts a post once, and a post opened from the list counts on its own page. A read in a list is a view like a page opened, in the total, the chart, and the referrers too: the home page opened and three notes read on it are four views.
+Publishing stats read your posts directly, so they work with page view counting turned off.
 
-The later pages of the home feed and a filtered archive count toward the home page and the archive. A post or a collection keeps its count when its address changes.
+## Traffic stats
 
-## Referrers
+Jant records basic page views under **Settings → Traffic stats**:
 
-A referrer is the site a reader followed a link from, reduced to its domain. The addresses a well-known site goes by are folded into one: `old.reddit.com`, `redd.it` and the Reddit app count as `reddit.com`, `t.co` as `x.com`, `google.co.uk` as `google.com`. A link tagged with `utm_source` or `ref` is filed under that tag instead, wherever it was opened: `?utm_source=newsletter` counts as `newsletter`, `?utm_source=twitter` as `x.com`, and ChatGPT tags the links in its answers with `utm_source=chatgpt.com`. An Android app that names itself counts as its site, or by its package name (`com.example.app`) when Jant does not know the app. **Internal** is a reader moving from one page of your site to another. **Direct** is a visit with neither tag nor referrer: a typed address, a bookmark, or an untagged link from an app, an email, or a feed reader. Most apps send no referrer, so Direct is usually a large line. **Other** is everything past the ten listed; it is the one row that does not open.
+- **Timeline**: hourly counts for today, or daily counts for the last 7 or 30 days. If tracking began within the selected window, the total notes the start date and the chart starts from that day.
+- **Top pages**: the 10 most-viewed pages (posts, Collections, homepage, `/archive`) with relative bars; click any row to inspect its own breakdown.
+- **Referrers**: the top 10 traffic sources; click any source to see which pages it sent readers to.
 
-## Turning it off
+Only aggregate counts are stored—no cookies, no visitor profiles, and no third-party requests. Daily counts expire after 30 days, and hourly counts expire the next day. There are no lifetime totals or period-over-period comparisons.
 
-Uncheck **Count page views** at the bottom of the Stats page. Counting stops and every count is deleted. The setting is `STATS_ENABLED`; see [Configuration](configuration.md#settings-page-options).
+### What counts as a view
 
-## Limits
+**Page views** apply to the homepage, post pages, Collection pages, `/archive`, `/featured`, and `/subscribe`. A view is recorded once a page stays open for 5 seconds—or sooner if the reader scrolls, clicks, taps, or presses a key. The page script sends only the page path and referrer.
 
-On Cloudflare, counting stops after 20,000 views in a day and resumes the next day. `STATS_DAILY_LIMIT` sets the number; `0` means no limit, and is the default with Docker. See [Configuration](configuration.md#stats-optional).
+Not counted: feeds, `/search`, visits while signed in, readers with JavaScript disabled, and most crawlers, link previews, prefetches, or headless browsers.
 
-Stats are not part of an [export](export-and-import.md) and do not move with a site.
+**In-list post reads** also count toward a post's total (on the homepage, Collections, `/featured`, and `/archive` list view) when the post is read in full without opening its permalink:
+
+- Every part of the post enters the viewport with nothing left collapsed
+- Every item in a horizontal media strip is scrolled into view
+- The post stays on screen long enough to read its text
+
+Titled posts show only an excerpt in lists, so they only count when opened on their own page.
+
+**Threads** count as a single post under the root post: opening any post in the Thread or reading the full Thread in a list counts once per page load. Threads folded in a list only count when opened. Opening the homepage and reading three untitled Notes in full counts as four views (one for the homepage, three for the Notes).
+
+Paginated homepage views and filtered `/archive` views count toward the homepage and `/archive`, respectively. Changing a post or Collection's URL preserves its counts.
+
+### Referrers
+
+Traffic sources are normalized as follows:
+
+- **Websites**: reduced to domain, with common aliases merged (`old.reddit.com`, `redd.it`, and the Reddit app → `reddit.com`; `t.co` → `x.com`; `google.co.uk` → `google.com`).
+- **Campaign tags**: `utm_source` or `ref` takes priority over the HTTP referrer (`?utm_source=newsletter` → `newsletter`, `?utm_source=twitter` → `x.com`, ChatGPT links → `chatgpt.com`).
+- **Android apps**: mapped to their site domain when recognized, or shown by package name (`com.example.app`).
+- **Internal**: navigation between pages on your own site.
+- **Direct**: visits with neither a tag nor an HTTP referrer (typed URLs, bookmarks, and untagged links from apps, email, or RSS readers).
+- **Other**: all remaining sources beyond the top 10 (not expandable).
+
+### Turning traffic stats off
+
+Uncheck **Count page views** at the bottom of **Settings → Traffic stats**. Counting stops immediately and all stored counts are deleted. Controlled by `STATS_ENABLED` (see [Configuration](configuration.md#settings-page-options)).
+
+### Limits
+
+On Cloudflare, counting stops at 20,000 views per day and resumes the next day. Adjust with `STATS_DAILY_LIMIT` (`0` disables the cap, which is the default on Docker). See [Configuration](configuration.md#stats-optional).
+
+Traffic stats are not included in [site exports](export-and-import.md) and do not migrate between sites.
 
 ## What's next
 
-- [Code injection](code-injection.md) — add an external analytics service when you want more than Jant keeps
-- [Configuration](configuration.md) — every setting
+- [Code injection](code-injection.md): add an external analytics script if you need unique visitors, geography, or device metrics
+- [Configuration](configuration.md): full list of settings

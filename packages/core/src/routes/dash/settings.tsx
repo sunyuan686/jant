@@ -13,7 +13,7 @@ import { z } from "zod";
 import type { Bindings } from "../../types.js";
 import type { AppVariables } from "../../types/app-context.js";
 import { sse, dsRedirect, dsToast } from "../../lib/sse.js";
-import { getI18n, isLocale } from "../../i18n/index.js";
+import { getI18n, I18nProvider, isLocale } from "../../i18n/index.js";
 import { renderPublicPage } from "../../lib/render.js";
 import { getNavigationData } from "../../lib/navigation.js";
 import { buildPageTitle } from "../../lib/page-title.js";
@@ -75,6 +75,14 @@ import {
   statsPageName,
   statsReferrerName,
 } from "../../ui/dash/settings/StatsContent.js";
+import { PublishingContent } from "../../ui/dash/settings/PublishingContent.js";
+import { PublishingShareCard } from "../../ui/dash/settings/PublishingShareCard.js";
+import { WanderContent } from "../../ui/dash/settings/WanderContent.js";
+import {
+  WANDER_ACCESS_MODES,
+  type WanderAccessMode,
+} from "../../types/constants.js";
+import { createEmbeddingProvider } from "../../lib/embedding.js";
 import {
   DEFAULT_STATS_WINDOW,
   STATS_WINDOWS,
@@ -82,6 +90,7 @@ import {
 } from "../../services/stats.js";
 import { formatDayKey, formatHourKey } from "../../lib/view-counting.js";
 import { now } from "../../lib/time.js";
+import { buildPublishingShareCard } from "../../lib/publishing-share-card.js";
 import { toAbsoluteSiteUrl, toPublicPath } from "../../lib/url.js";
 import {
   ContentLanguageSchema,
@@ -350,7 +359,10 @@ function breadcrumbLabel(
       );
     case "stats":
       return i18n._(
-        msg({ message: "Stats", comment: "@context: Breadcrumb label" }),
+        msg({
+          message: "Traffic stats",
+          comment: "@context: Breadcrumb label",
+        }),
       );
   }
 }
@@ -419,7 +431,7 @@ function getDemoRestrictionMessage(
       return i18n._(
         msg({
           message:
-            "Stats settings are locked in demo mode. Every visitor shares the demo site.",
+            "Traffic stats settings are locked in demo mode. Every visitor shares the demo site.",
           comment:
             "@context: Error shown when changing the stats setting is blocked in demo mode",
         }),
@@ -476,6 +488,79 @@ settingsRoutes.get("/", async (c) => {
 // ===========================================================================
 // Stats
 // ===========================================================================
+
+const publishingQuery = z.object({
+  year: z
+    .union([z.literal("all"), z.coerce.number().int().min(1000).max(9999)])
+    .optional()
+    .catch(undefined),
+});
+
+settingsRoutes.get("/publishing", async (c) => {
+  const { appConfig, services } = c.var;
+  const { year } = publishingQuery.parse(c.req.query());
+  const [navData, report] = await Promise.all([
+    getNavigationData(c),
+    services.publishing.getReport({
+      year,
+      timeZone: appConfig.timeZone,
+      at: now(),
+    }),
+  ]);
+  const label = getI18n(c)._(
+    msg({
+      message: "Publishing stats",
+      comment: "@context: Settings breadcrumb for publishing activity",
+    }),
+  );
+  return renderPublicPage(c, {
+    page: "settings",
+    title: buildPageTitle(label, navData.siteName),
+    navData,
+    content: (
+      <>
+        <AdminBreadcrumb
+          parent={breadcrumbLabel(c, "settings")}
+          parentHref={publicPath(c, "/settings")}
+          current={label}
+        />
+        <PublishingContent
+          report={report}
+          path={publicPath(c, "/settings/publishing")}
+          archivePath={publicPath(c, "/archive")}
+          sitePathPrefix={navData.sitePathPrefix}
+        />
+      </>
+    ),
+  });
+});
+
+/**
+ * The card "Share as image" captures on the publishing stats page: the
+ * year the page shows, in the author's language. Behind the same sign-in as
+ * the page, since it counts private posts too.
+ */
+settingsRoutes.get("/publishing/card", async (c) => {
+  const { appConfig, services } = c.var;
+  const { year } = publishingQuery.parse(c.req.query());
+  const report = await services.publishing.getReport({
+    year,
+    timeZone: appConfig.timeZone,
+    at: now(),
+  });
+  const card = buildPublishingShareCard(report, {
+    siteName: appConfig.siteName,
+    siteAvatar: appConfig.siteAvatar,
+    siteOrigin: appConfig.siteOrigin || new URL(c.req.url).origin,
+    sitePathPrefix: appConfig.sitePathPrefix,
+  });
+  c.header("Cache-Control", "private, no-store");
+  return c.html(
+    <I18nProvider c={c}>
+      <PublishingShareCard card={card} />
+    </I18nProvider>,
+  );
+});
 
 settingsRoutes.get("/stats", async (c) => {
   const { appConfig, services } = c.var;
@@ -577,6 +662,85 @@ settingsRoutes.post("/stats", async (c) => {
     return c.json({ status: "ok" as const });
   }
   return dsRedirect(publicPath(c, "/settings/stats"));
+});
+
+// ===========================================================================
+// Wander
+// ===========================================================================
+
+settingsRoutes.get("/wander", async (c) => {
+  const { appConfig, services } = c.var;
+  const provider = createEmbeddingProvider(c.env);
+  const [navData, status] = await Promise.all([
+    getNavigationData(c),
+    services.wander.getIndexStatus({ expectedModel: provider?.model ?? null }),
+  ]);
+
+  const wanderLabel = getI18n(c)._(
+    msg({
+      message: "Wander",
+      comment: "@context: Breadcrumb and page title for Wander settings",
+    }),
+  );
+
+  return renderPublicPage(c, {
+    page: "settings",
+    title: buildPageTitle(wanderLabel, navData.siteName),
+    navData,
+    content: (
+      <>
+        <AdminBreadcrumb
+          parent={breadcrumbLabel(c, "settings")}
+          parentHref={publicPath(c, "/settings")}
+          current={wanderLabel}
+        />
+        <WanderContent
+          providerConfigured={appConfig.wander.providerConfigured}
+          providerLabel={appConfig.wander.providerLabel}
+          isHosted={isHostedControlPlaneEnabled(c.env)}
+          access={appConfig.wander.access}
+          showRelated={appConfig.wander.showRelated}
+          status={status}
+          sitePathPrefix={appConfig.sitePathPrefix}
+          demoMode={appConfig.demoMode}
+          autoStartIndex={
+            c.req.query("autostart") === "1" &&
+            !appConfig.demoMode &&
+            appConfig.wander.access !== "off" &&
+            status.pendingThreads > 0
+          }
+        />
+      </>
+    ),
+  });
+});
+
+settingsRoutes.post("/wander", async (c) => {
+  if (c.var.appConfig.demoMode) {
+    throw new ForbiddenError("Wander settings cannot be changed in demo mode.");
+  }
+  const form = await c.req.parseBody();
+  const rawAccess =
+    typeof form["access"] === "string" ? form["access"].trim() : "";
+  const access: WanderAccessMode | undefined = (
+    WANDER_ACCESS_MODES as readonly string[]
+  ).includes(rawAccess)
+    ? (rawAccess as WanderAccessMode)
+    : undefined;
+  const showRelated = form["showRelated"] === "true";
+
+  const wasOff = c.var.appConfig.wander.access === "off";
+  await c.var.services.wander.updateSettings({
+    ...(access ? { access } : {}),
+    showRelated,
+  });
+
+  const redirectPath = publicPath(c, "/settings/wander");
+  const shouldAutoStart = wasOff && Boolean(access && access !== "off");
+  return c.redirect(
+    shouldAutoStart ? `${redirectPath}?autostart=1` : redirectPath,
+    303,
+  );
 });
 
 // ===========================================================================

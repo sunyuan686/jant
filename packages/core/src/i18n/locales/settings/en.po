@@ -18,6 +18,11 @@ msgstr ""
 msgid "{about} A post you mark Featured appears on the Discover home page {hours} hours later, and link and quote posts appear on the {links} and {quotes} lists {hours} hours after they are published. You can keep editing them in the meantime. See the {rules}."
 msgstr "{about} A post you mark Featured appears on the Discover home page {hours} hours later, and link and quote posts appear on the {links} and {quotes} lists {hours} hours after they are published. You can keep editing them in the meantime. See the {rules}."
 
+#. @context: Length of a consecutive publishing streak in days
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "{count, plural, one {# day} other {# days}}"
+msgstr "{count, plural, one {# day} other {# days}}"
+
 #. @context: Warning in the multilingual dialog about stamping posts that have no language
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "{count, plural, one {# existing post} other {# existing posts}} with no language yet will be marked as {language}."
@@ -32,6 +37,11 @@ msgstr "{count, plural, one {# post is} other {# posts are}} still written in {l
 #: src/routes/dash/settings.tsx
 msgid "{count, plural, one {# post is} other {# posts are}} written in {language}, which is not on this list. Add it back, or change their language first."
 msgstr "{count, plural, one {# post is} other {# posts are}} written in {language}, which is not on this list. Add it back, or change their language first."
+
+#. @context: Short post count paired with a peak period or day
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "{count, plural, one {# post} other {# posts}}"
+msgstr "{count, plural, one {# post} other {# posts}}"
 
 #. @context: Total line on the stats page; {days} is 7 or 30
 #: src/ui/dash/settings/StatsContent.tsx
@@ -48,20 +58,45 @@ msgstr "{count, plural, one {# view} other {# views}} since {date}"
 msgid "{count, plural, one {# view} other {# views}} today"
 msgstr "{count, plural, one {# view} other {# views}} today"
 
+#. @context: Mean word count per post
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "{count, plural, one {# word} other {# words}}"
+msgstr "{count, plural, one {# word} other {# words}}"
+
 #. @context: Config Editor live search result count
 #: src/ui/dash/settings/ConfigEditorContent.tsx
 msgid "{count} settings shown"
 msgstr "{count} settings shown"
+
+#. @context: Tooltip on one day of the publishing calendar; {date} is a date like Mar 14
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "{date}: {posts, plural, one {# post} other {# posts}}, {words, plural, one {# word} other {# words}}"
+msgstr "{date}: {posts, plural, one {# post} other {# posts}}, {words, plural, one {# word} other {# words}}"
 
 #. @context: Tooltip on one bar of the stats chart; {day} is a date like Nov 8 or an hour like 14:00
 #: src/ui/dash/settings/StatsContent.tsx
 msgid "{day}: {count, plural, one {# view} other {# views}}"
 msgstr "{day}: {count, plural, one {# view} other {# views}}"
 
+#. @context: Tooltip for one hour bar on the 24-hour writing rhythm chart; {hour} is a 24-hour clock label like 22:00
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "{hour}: {count, plural, one {# post} other {# posts}}"
+msgstr "{hour}: {count, plural, one {# post} other {# posts}}"
+
+#. @context: Summary count of indexed posts on Wander settings
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "{indexed} of {total} posts indexed."
+msgstr "{indexed} of {total} posts indexed."
+
 #. @context: Body of the dialog confirming removal of the last additional language
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "{language} is the only other language on this site, so removing it turns multilingual content off. The root address goes back to showing every language, {prefix} stops working, and each post keeps the language it is written in."
 msgstr "{language} is the only other language on this site, so removing it turns multilingual content off. The root address goes back to showing every language, {prefix} stops working, and each post keeps the language it is written in."
+
+#. @context: Hover readout for one month on the monthly publishing chart; {month} is a short month name like Apr
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "{month}: {posts, plural, one {# post} other {# posts}}, {words, plural, one {# word} other {# words}}"
+msgstr "{month}: {posts, plural, one {# post} other {# posts}}, {words, plural, one {# word} other {# words}}"
 
 #. @context: What the Jant Discover directory is, in one sentence. The whole help line under the Discover checkbox on the first-run setup screen, and the opening of the settings page's longer one. {name} is the directory's name and is rendered as the link to it, so keep it as one run of text.
 #: src/ui/dash/settings/discover-copy.ts
@@ -143,6 +178,11 @@ msgstr "About this blog"
 msgid "Accent"
 msgstr "Accent"
 
+#. @context: Radio group legend for Wander access mode
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Access"
+msgstr "Access"
+
 #. @context: GitHub sync picker — owner dropdown label
 #. @context: Settings group label for account settings
 #: src/routes/dash/settings.tsx
@@ -183,6 +223,11 @@ msgstr "Add"
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "Add {language}"
 msgstr "Add {language}"
+
+#. @context: Instructions for enabling Wander on a self-hosted deployment
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Add a Cloudflare Workers AI binding ([ai] in wrangler.toml) or set EMBEDDING_BASE_URL and EMBEDDING_MODEL to turn on Wander and related posts."
+msgstr "Add a Cloudflare Workers AI binding ([ai] in wrangler.toml) or set EMBEDDING_BASE_URL and EMBEDDING_MODEL to turn on Wander and related posts."
 
 #. @context: Description in link popover form
 #: src/ui/dash/appearance/NavigationContent.tsx
@@ -279,8 +324,19 @@ msgstr "Add to Navigation"
 msgid "Advanced"
 msgstr "Advanced"
 
+#. @context: Summary label for a blogger who publishes mostly between 12:00 and 17:59
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Afternoon writer · {percent}% from 12–6 PM"
+msgstr "Afternoon writer · {percent}% from 12–6 PM"
+
 #. @context: Subscribe page name for the full archive feed. Matches the Archive page's own nav label.
 #: src/routes/pages/subscribe.tsx
+msgid "All"
+msgstr "All"
+
+#. @context: Option beside the year switcher on Publishing stats to show all-time totals
+#: src/ui/dash/settings/publishing-labels.ts
+msgctxt "publishing-period"
 msgid "All"
 msgstr "All"
 
@@ -417,6 +473,11 @@ msgstr "Auto"
 msgid "available CSS variables, data attributes, and examples."
 msgstr "available CSS variables, data attributes, and examples."
 
+#. @context: Description for Wander Only me mode
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Available only when signed in, including private posts."
+msgstr "Available only when signed in, including private posts."
+
 #. @context: Breadcrumb label
 #. @context: Settings item — avatar settings
 #: src/routes/dash/settings.tsx
@@ -429,6 +490,11 @@ msgstr "Avatar"
 #: src/routes/dash/settings.tsx
 msgid "Avatar display updated."
 msgstr "Avatar display updated."
+
+#. @context: Highlight label for the mean word count per published post
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Average per post"
+msgstr "Average per post"
 
 #. @context: Button returning from page creation to page search
 #: src/ui/dash/appearance/NavigationContent.tsx
@@ -475,10 +541,50 @@ msgstr "Bright paper white"
 msgid "Bright warm-white with a moss-green accent."
 msgstr "Bright warm-white with a moss-green accent."
 
+#. @context: Settings intro text for Wander
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Browse connected posts on /wander and show related posts below single posts."
+msgstr "Browse connected posts on /wander and show related posts below single posts."
+
 #. @context: Section heading for built-in nav items
 #: src/ui/dash/appearance/NavigationContent.tsx
 msgid "Built-in links"
 msgstr "Built-in links"
+
+#. @context: Highlight label for the single day with the most published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Busiest day"
+msgstr "Busiest day"
+
+#. @context: Highlight label for the month with the most published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Busiest month"
+msgstr "Busiest month"
+
+#. @context: Highlight label for the year with the most published posts in the all-time view
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Busiest year"
+msgstr "Busiest year"
+
+#. @context: Publishing stats table of counts per post format
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "By format"
+msgstr "By format"
+
+#. @context: Publishing stats table of counts per month
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "By month"
+msgstr "By month"
+
+#. @context: Publishing stats table of counts per year
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "By year"
+msgstr "By year"
+
+#. @context: Section heading above the year activity calendar on the publishing stats page and share card
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Calendar"
+msgstr "Calendar"
 
 #. @context: Sage color theme preview help line
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -588,6 +694,11 @@ msgstr "Choose the time zone used to display dates and times."
 #: src/ui/dash/settings/ConfigEditorContent.tsx
 msgid "Choose the typography used across Jant."
 msgstr "Choose the typography used across Jant."
+
+#. @context: Prefix before Navigation settings link on Wander settings
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Choose whether Wander appears in your header or More menu in "
+msgstr "Choose whether Wander appears in your header or More menu in "
 
 #. @context: Paper color theme preview help line
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -1027,6 +1138,11 @@ msgstr "Danger Zone"
 msgid "Dark"
 msgstr "Dark"
 
+#. @context: Publishing calendar legend
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Darker squares show more posts."
+msgstr "Darker squares show more posts."
+
 #. @context: Language settings section for author-facing settings
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "Dashboard"
@@ -1041,6 +1157,11 @@ msgstr "Dashboard language"
 #: src/ui/dash/settings/AccountMenuContent.tsx
 msgid "Data"
 msgstr "Data"
+
+#. @context: Number of days with published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Days published"
+msgstr "Days published"
 
 #. @context: Config Editor setting description
 #: src/ui/dash/settings/ConfigEditorContent.tsx
@@ -1248,6 +1369,11 @@ msgstr "Edit the multi-line introduction used on your home page and in metadata.
 msgid "Email"
 msgstr "Email"
 
+#. @context: Alert heading when Wander has no configured embedding provider
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Embedding provider not configured"
+msgstr "Embedding provider not configured"
+
 #. @context: GitHub sync picker — shown when the selected repo has no commits
 #: src/routes/dash/settings.tsx
 msgid "Empty repository. Ready to connect."
@@ -1258,6 +1384,11 @@ msgstr "Empty repository. Ready to connect."
 msgid "Enter a page title."
 msgstr "Enter a page title."
 
+#. @context: Summary label for a blogger who publishes mostly between 18:00 and 21:59
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Evening writer · {percent}% from 6–10 PM"
+msgstr "Evening writer · {percent}% from 6–10 PM"
+
 #. @context: Help text under the archive feed URL, explaining it is the complete feed
 #: src/ui/dash/settings/GeneralContent.tsx
 msgid "Every published post, including ones hidden from Latest."
@@ -1267,6 +1398,11 @@ msgstr "Every published post, including ones hidden from Latest."
 #: src/routes/pages/subscribe.tsx
 msgid "Every published post, including those kept off the home page."
 msgstr "Every published post, including those kept off the home page."
+
+#. @context: Wander access option — public visitors and author
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Everyone"
+msgstr "Everyone"
 
 #. @context: Placeholder link label shown in color theme preview cards
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -1459,6 +1595,21 @@ msgstr "Hosted account"
 msgid "I want to delete {siteName}"
 msgstr "I want to delete {siteName}"
 
+#. @context: Publishing stats counting rules
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Includes replies and private posts. Words include titles, body text, and quoted text, not URLs or quote authors."
+msgstr "Includes replies and private posts. Words include titles, body text, and quoted text, not URLs or quote authors."
+
+#. @context: Button to index unindexed historical threads
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Index remaining ({count})"
+msgstr "Index remaining ({count})"
+
+#. @context: Live progress label on Wander settings while batch indexing runs
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Indexing {indexed} of {total} posts…"
+msgstr "Indexing {indexed} of {total} posts…"
+
 #. @context: Code Injection body-end field description
 #: src/ui/dash/appearance/CodeInjectionContent.tsx
 msgid "Injected before </body>. Use for chat widgets and scripts that should not block page load."
@@ -1493,6 +1644,11 @@ msgstr "Internal"
 #: src/ui/dash/settings/discover-copy.ts
 msgid "Jant Discover"
 msgstr "Jant Discover"
+
+#. @context: Plain explanation of how Wander post indexing works
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Jant indexes the text of each post to find related ones. New and edited posts are indexed automatically."
+msgstr "Jant indexes the text of each post to find related ones. New and edited posts are indexed automatically."
 
 #. @context: Validation error for a long page slug
 #: src/ui/dash/appearance/NavigationContent.tsx
@@ -1571,6 +1727,11 @@ msgstr "Last synced"
 msgid "Last used {date}"
 msgstr "Last used {date}"
 
+#. @context: Summary label for a blogger who publishes mostly between 22:00 and 05:59
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Late-night writer · {percent}% after 10 PM"
+msgstr "Late-night writer · {percent}% after 10 PM"
+
 #. @context: Browse filter label for latest posts
 #. @context: Select option for using latest posts as the main RSS feed
 #. @context: Subscribe page name for the latest public posts feed
@@ -1640,6 +1801,11 @@ msgstr "Link"
 msgid "Link added to navigation."
 msgstr "Link added to navigation."
 
+#. @context: Description for the Wander system navigation toggle
+#: src/ui/dash/appearance/system-nav-descriptions.ts
+msgid "Link to /wander. Shown to visitors once at least 10 public posts are indexed."
+msgstr "Link to /wander. Shown to visitors once at least 10 public posts are indexed."
+
 #. @context: Description for the featured system navigation toggle
 #: src/ui/dash/appearance/system-nav-descriptions.ts
 msgid "Link to posts you've marked as featured."
@@ -1660,6 +1826,11 @@ msgstr "Link to your collections page"
 msgid "Link to your latest posts. Your homepage shows this feed."
 msgstr "Link to your latest posts. Your homepage shows this feed."
 
+#. @context: Publishing stats row - link posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Links"
+msgstr "Links"
+
 #. @context: Description for the RSS system navigation toggle. {feed} is either Latest or Featured. Pairs with the Subscribe toggle's description.
 #: src/ui/dash/appearance/system-nav-descriptions.ts
 msgid "Links straight to /feed — the raw Atom file, currently your {feed} feed. Best for readers who already use a feed reader."
@@ -1675,6 +1846,11 @@ msgstr "Links to /subscribe, a page listing your feeds with copy buttons. Best f
 msgid "List posts:"
 msgstr "List posts:"
 
+#. @context: Helper text for Related posts checkbox
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Lists up to three related posts at the bottom of a post page."
+msgstr "Lists up to three related posts at the bottom of a post page."
+
 #. @context: GitHub sync picker — loading state
 #: src/routes/dash/settings.tsx
 msgid "Loading…"
@@ -1684,6 +1860,11 @@ msgstr "Loading…"
 #: src/ui/dash/settings/ConfigEditorContent.tsx
 msgid "Locked"
 msgstr "Locked"
+
+#. @context: Highlight label for the longest run of consecutive publishing days
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Longest streak"
+msgstr "Longest streak"
 
 #. @context: Label for the canonical /feed URL
 #. @context: Subscribe page name for the site's main feed
@@ -1777,6 +1958,16 @@ msgstr "More actions"
 msgid "More options are available after you create it."
 msgstr "More options are available after you create it."
 
+#. @context: Summary label for a blogger who publishes mostly between 06:00 and 11:59
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Morning writer · {percent}% before noon"
+msgstr "Morning writer · {percent}% before noon"
+
+#. @context: Heading for the ranked list of people, books, or sources quoted most often
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Most quoted"
+msgstr "Most quoted"
+
 #. @context: Language settings toggle for multilingual content
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "Multilingual content"
@@ -1807,6 +1998,16 @@ msgstr "Multilingual guide"
 msgid "Muted red-brown background, earthy and warm."
 msgstr "Muted red-brown background, earthy and warm."
 
+#. @context: Main cover title on a single-year publishing stats share card; {year} is a four-digit year like 2026
+#: src/ui/dash/settings/PublishingShareCard.tsx
+msgid "My {year} Blog in Review"
+msgstr "My {year} Blog in Review"
+
+#. @context: Main cover title on the all-time publishing stats share card
+#: src/ui/dash/settings/PublishingShareCard.tsx
+msgid "My Blog Stats"
+msgstr "My Blog Stats"
+
 #. @context: Collection title placeholder in Navigation settings
 #: src/ui/dash/appearance/NavigationContent.tsx
 msgid "My Collection"
@@ -1823,9 +2024,11 @@ msgid "Name, visibility, feeds, and time zone"
 msgstr "Name, visibility, feeds, and time zone"
 
 #. @context: Breadcrumb label
+#. @context: Link label to Navigation settings
 #. @context: Settings item — navigation settings
 #: src/routes/dash/settings.tsx
 #: src/ui/dash/settings/SettingsRootContent.tsx
+#: src/ui/dash/settings/WanderContent.tsx
 msgid "Navigation"
 msgstr "Navigation"
 
@@ -1885,6 +2088,11 @@ msgstr "New Custom URL"
 #: src/ui/dash/settings/AccountContent.tsx
 msgid "New Password"
 msgstr "New Password"
+
+#. @context: Publishing stats year switcher button
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Next year"
+msgstr "Next year"
 
 #. @context: GitHub sync picker — shown when the owner list is empty
 #: src/routes/dash/settings.tsx
@@ -1971,10 +2179,25 @@ msgstr "Nothing at {address}. Check it, or search by title."
 msgid "Nothing matches this search. Try a different name or description."
 msgstr "Nothing matches this search. Try a different name or description."
 
+#. @context: Publishing stats for a year without posts
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Nothing published in {year}. Pick another year above."
+msgstr "Nothing published in {year}. Pick another year above."
+
+#. @context: Publishing stats before the first post
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Nothing published yet. Counts appear here after your first post."
+msgstr "Nothing published yet. Counts appear here after your first post."
+
 #. @context: Discover status line when the site does not meet the directory's threshold yet. Stated as jant.me's rule, because a directory of your own may decide differently.
 #: src/ui/dash/settings/GeneralContent.tsx
 msgid "Nothing published yet. jant.me lists a blog once it has {minCount, plural, one {one public post} other {# public posts}}."
 msgstr "Nothing published yet. jant.me lists a blog once it has {minCount, plural, one {one public post} other {# public posts}}."
+
+#. @context: Wander access option — disabled
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Off"
+msgstr "Off"
 
 #. @context: Tufte color theme preview body
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -1990,6 +2213,11 @@ msgstr "On"
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "One-time change to your existing posts"
 msgstr "One-time change to your existing posts"
+
+#. @context: Wander access option — signed-in author only
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Only me"
+msgstr "Only me"
 
 #. @context: Subscribe page description of the featured posts feed
 #: src/routes/pages/subscribe.tsx
@@ -2177,10 +2405,30 @@ msgstr "Post"
 msgid "Post addresses do not change, and you can turn this off again at any time."
 msgstr "Post addresses do not change, and you can turn this off again at any time."
 
+#. @context: Section heading for Wander index status
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Post index"
+msgstr "Post index"
+
 #. @context: Settings item description for Telegram integration
 #: src/ui/dash/settings/SettingsRootContent.tsx
 msgid "Post notes by messaging a Telegram bot"
 msgstr "Post notes by messaging a Telegram bot"
+
+#. @context: Number of published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Posts"
+msgstr "Posts"
+
+#. @context: Publishing stats directory description
+#: src/ui/dash/settings/SettingsRootContent.tsx
+msgid "Posts and words by format, month, and year"
+msgstr "Posts and words by format, month, and year"
+
+#. @context: Publishing stats year switcher button
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Previous year"
+msgstr "Previous year"
 
 #. @context: Badge on the language served at the root address
 #: src/ui/dash/settings/LanguageContent.tsx
@@ -2207,6 +2455,11 @@ msgstr "Private"
 msgid "Processing..."
 msgstr "Processing..."
 
+#. @context: Description for Wander Everyone mode
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Public visitors see public posts once at least {count} are indexed. Signed-in views include private posts."
+msgstr "Public visitors see public posts once at least {count} are indexed. Signed-in views include private posts."
+
 #. @context: Config Editor setting description
 #: src/ui/dash/settings/ConfigEditorContent.tsx
 msgid "Publish Atom feeds for the site, archive, and collections."
@@ -2216,6 +2469,15 @@ msgstr "Publish Atom feeds for the site, archive, and collections."
 #: src/ui/dash/StatusBadge.tsx
 msgid "Published"
 msgstr "Published"
+
+#. @context: Publishing stats page title
+#. @context: Settings breadcrumb for publishing activity
+#. @context: Settings item for publishing activity
+#: src/routes/dash/settings.tsx
+#: src/ui/dash/settings/publishing-labels.ts
+#: src/ui/dash/settings/SettingsRootContent.tsx
+msgid "Publishing stats"
+msgstr "Publishing stats"
 
 #. @context: Snow color theme preview title
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -2241,6 +2503,16 @@ msgstr "QR code linking to the Telegram bot"
 #: src/ui/dash/FormatBadge.tsx
 msgid "Quote"
 msgstr "Quote"
+
+#. @context: Publishing stats row - quote posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Quotes"
+msgstr "Quotes"
+
+#. @context: Secondary button to rebuild all thread embeddings and neighbors
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Rebuild index"
+msgstr "Rebuild index"
 
 #. @context: Heading above recent pages in the page picker
 #: src/ui/dash/appearance/NavigationContent.tsx
@@ -2382,6 +2654,11 @@ msgstr "Save"
 #: src/ui/dash/settings/TelegramContent.tsx
 msgid "Save bot token"
 msgstr "Save bot token"
+
+#. @context: Submit button on Wander settings
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Save changes"
+msgstr "Save changes"
 
 #. @context: Button to save custom CSS
 #: src/ui/dash/appearance/AdvancedContent.tsx
@@ -2528,6 +2805,11 @@ msgstr "Settings"
 msgid "Setup"
 msgstr "Setup"
 
+#. @context: Button on the publishing stats page that saves or shares the year's stats as a picture
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Share as image"
+msgstr "Share as image"
+
 #. @context: Checkbox for showing the optional Jant credit link on the home page
 #: src/ui/dash/settings/GeneralContent.tsx
 msgid "Show \"Build with Jant\" at the bottom of the home page"
@@ -2542,6 +2824,11 @@ msgstr "Show only modified"
 #: src/ui/dash/appearance/NavigationContent.tsx
 msgid "Show or hide built-in destinations in the header and More menu."
 msgstr "Show or hide built-in destinations in the header and More menu."
+
+#. @context: Checkbox toggling Related posts on single post pages
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Show related posts"
+msgstr "Show related posts"
 
 #. @context: Config Editor setting description
 #: src/ui/dash/settings/ConfigEditorContent.tsx
@@ -2651,30 +2938,6 @@ msgstr "Something doesn't look right. Check the form and try again."
 #: src/routes/auth/setup.tsx
 msgid "Start writing"
 msgstr "Start writing"
-
-#. @context: Breadcrumb label
-#. @context: Settings item — view stats
-#. @context: Stats page title
-#: src/routes/dash/settings.tsx
-#: src/ui/dash/settings/SettingsRootContent.tsx
-#: src/ui/dash/settings/StatsContent.tsx
-msgid "Stats"
-msgstr "Stats"
-
-#. @context: Stats page body when counting is turned off
-#: src/ui/dash/settings/StatsContent.tsx
-msgid "Stats are off. Turn them on below to start counting."
-msgstr "Stats are off. Turn them on below to start counting."
-
-#. @context: Note under the stats checkbox when demo restrictions apply
-#: src/ui/dash/settings/StatsContent.tsx
-msgid "Stats settings are locked in demo mode."
-msgstr "Stats settings are locked in demo mode."
-
-#. @context: Error shown when changing the stats setting is blocked in demo mode
-#: src/routes/dash/settings.tsx
-msgid "Stats settings are locked in demo mode. Every visitor shares the demo site."
-msgstr "Stats settings are locked in demo mode. Every visitor shares the demo site."
 
 #. @context: How far along first-run setup is, shown beside the screen's name on a self-hosted install
 #: src/routes/auth/setup.tsx
@@ -2960,6 +3223,11 @@ msgstr "This site publishes Atom feeds. Copy one of these addresses into a feed 
 msgid "This will permanently delete all your data — posts, media, collections, settings, and your account. Your blog will be reset to its initial setup state. This cannot be undone."
 msgstr "This will permanently delete all your data — posts, media, collections, settings, and your account. Your blog will be reset to its initial setup state. This cannot be undone."
 
+#. @context: Snapshot cutoff date on the publishing stats share card for a year in progress; {date} is a date like Dec 15
+#: src/ui/dash/settings/PublishingShareCard.tsx
+msgid "Through {date}"
+msgstr "Through {date}"
+
 #. @context: Config Editor archive layout enum option
 #: src/ui/dash/settings/ConfigEditorContent.tsx
 msgid "Tile grid"
@@ -2986,6 +3254,11 @@ msgstr "Time zone updated."
 msgid "Title"
 msgstr "Title"
 
+#. @context: Publishing stats row - notes that have a title
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Titled notes"
+msgstr "Titled notes"
+
 #. @context: The one-day option of the window switch on the stats page
 #: src/ui/dash/settings/StatsContent.tsx
 msgid "Today"
@@ -3010,6 +3283,40 @@ msgstr "Tokens let you access the API from scripts, shortcuts, and other tools w
 #: src/routes/auth/setup.tsx
 msgid "Too many setup attempts. Wait a few minutes and try again."
 msgstr "Too many setup attempts. Wait a few minutes and try again."
+
+#. @context: Heading for the ranked list of collections with the most published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Top collections"
+msgstr "Top collections"
+
+#. @context: Heading for the ranked list of link hostnames shared most often
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Top shared sites"
+msgstr "Top shared sites"
+
+#. @context: Breadcrumb label
+#. @context: Settings item — view stats
+#. @context: Stats page title
+#: src/routes/dash/settings.tsx
+#: src/ui/dash/settings/SettingsRootContent.tsx
+#: src/ui/dash/settings/StatsContent.tsx
+msgid "Traffic stats"
+msgstr "Traffic stats"
+
+#. @context: Stats page body when counting is turned off
+#: src/ui/dash/settings/StatsContent.tsx
+msgid "Traffic stats are off. Turn them on below to start counting."
+msgstr "Traffic stats are off. Turn them on below to start counting."
+
+#. @context: Note under the stats checkbox when demo restrictions apply
+#: src/ui/dash/settings/StatsContent.tsx
+msgid "Traffic stats settings are locked in demo mode."
+msgstr "Traffic stats settings are locked in demo mode."
+
+#. @context: Error shown when changing the stats setting is blocked in demo mode
+#: src/routes/dash/settings.tsx
+msgid "Traffic stats settings are locked in demo mode. Every visitor shares the demo site."
+msgstr "Traffic stats settings are locked in demo mode. Every visitor shares the demo site."
 
 #. @context: GitHub sync picker — retry button
 #: src/routes/dash/settings.tsx
@@ -3039,8 +3346,8 @@ msgstr "Turn off multilingual content?"
 
 #. @context: Confirmation before turning off stats, which deletes the counts
 #: src/ui/dash/settings/StatsContent.tsx
-msgid "Turn off stats and delete every count? This can't be undone."
-msgstr "Turn off stats and delete every count? This can't be undone."
+msgid "Turn off traffic stats and delete all page view counts? This can't be undone."
+msgstr "Turn off traffic stats and delete all page view counts? This can't be undone."
 
 #. @context: Link in the multilingual section that opens the setup dialog
 #: src/ui/dash/settings/LanguageContent.tsx
@@ -3051,6 +3358,11 @@ msgstr "Turn on"
 #: src/ui/dash/settings/LanguageContent.tsx
 msgid "Turn on multilingual content"
 msgstr "Turn on multilingual content"
+
+#. @context: Description for Wander Off mode
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Turns off /wander and related posts, and stops indexing new posts."
+msgstr "Turns off /wander and related posts, and stops indexing new posts."
 
 #. @context: Custom URL form field
 #: src/routes/dash/custom-urls.tsx
@@ -3086,6 +3398,11 @@ msgstr "Unknown device"
 #: src/ui/dash/StatusBadge.tsx
 msgid "Unlisted"
 msgstr "Unlisted"
+
+#. @context: Publishing stats row - notes without a title
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Untitled notes"
+msgstr "Untitled notes"
 
 #. @context: Settings item description for password change
 #: src/ui/dash/settings/AccountMenuContent.tsx
@@ -3186,6 +3503,25 @@ msgstr "Views per day"
 #: src/ui/dash/settings/StatsContent.tsx
 msgid "Views per hour"
 msgstr "Views per hour"
+
+#. @context: Plain link from Wander settings to open the public /wander page
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Visit /wander ↗"
+msgstr "Visit /wander ↗"
+
+#. @context: Breadcrumb and page title for Wander settings
+#. @context: Settings item — Wander settings
+#. @context: Settings page heading for Wander
+#: src/routes/dash/settings.tsx
+#: src/ui/dash/settings/SettingsRootContent.tsx
+#: src/ui/dash/settings/WanderContent.tsx
+msgid "Wander"
+msgstr "Wander"
+
+#. @context: Settings item description for Wander
+#: src/ui/dash/settings/SettingsRootContent.tsx
+msgid "Wander page, related posts, and index"
+msgstr "Wander page, related posts, and index"
 
 #. @context: Prefix before Custom CSS link on color theme page
 #: src/ui/dash/appearance/ColorThemeContent.tsx
@@ -3296,6 +3632,21 @@ msgstr "Which post stream the canonical /feed URL returns."
 #: src/ui/dash/settings/StatsContent.tsx
 msgid "Window"
 msgstr "Window"
+
+#. @context: Word count for published posts
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Words"
+msgstr "Words"
+
+#. @context: Section heading above the 24-hour publishing distribution chart
+#: src/ui/dash/settings/publishing-labels.ts
+msgid "Writing rhythm"
+msgstr "Writing rhythm"
+
+#. @context: Accessible name of the publishing stats year switcher
+#: src/ui/dash/settings/PublishingContent.tsx
+msgid "Year"
+msgstr "Year"
 
 #. @context: Parchment color theme preview body
 #: src/ui/dash/appearance/ColorThemeContent.tsx

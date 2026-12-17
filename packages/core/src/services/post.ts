@@ -60,6 +60,7 @@ import {
   tryPreparePostBodyHtml,
 } from "../lib/post-body-html.js";
 import { extractSummary, extractBodyText } from "../lib/summary.js";
+import { countPostWords } from "../lib/word-count.js";
 import {
   THREAD_LEADING_REPLIES,
   THREAD_TRAILING_REPLIES,
@@ -433,6 +434,7 @@ export interface PostWithCanonicalAlias {
 
 export interface PostService {
   getById(id: string): Promise<Post | null>;
+  getByIds(ids: string[]): Promise<Post[]>;
   /**
    * The Post a resolved path points at, plus its canonical address, in one
    * read.
@@ -1077,11 +1079,16 @@ function ensurePostRating(
     return null;
   }
 
-  if (Number.isInteger(value) && value >= 1 && value <= 5) {
+  if (
+    Number.isFinite(value) &&
+    value >= 0.5 &&
+    value <= 5 &&
+    Number.isInteger(value * 2)
+  ) {
     return value;
   }
 
-  throw new ErrorCtor("Rating must be an integer between 1 and 5.");
+  throw new ErrorCtor("Rating must be between 0.5 and 5 in 0.5 increments.");
 }
 
 /**
@@ -1828,6 +1835,11 @@ export function createPostService(
       direction,
       kind: "number",
     });
+    const ratingKey = (expr: SQL, direction: "asc" | "desc"): ListSortKey => ({
+      expr: sql<number>`coalesce(${expr}, -1)`.mapWith(Number),
+      direction,
+      kind: "rating",
+    });
     const idKey = (direction: "asc" | "desc"): ListSortKey => ({
       expr: sql<string>`${posts.id}`,
       direction,
@@ -1844,10 +1856,10 @@ export function createPostService(
       case "oldest":
         return [...pinnedKeys, numberKey(time, "asc"), idKey("asc")];
       case "rating_desc":
-        // Ratings run 1 to 5, so -1 puts unrated Posts after every rated one.
+        // Ratings run 0.5 to 5, so -1 puts unrated Posts after every rated one.
         return [
           ...pinnedKeys,
-          numberKey(sql`${posts.rating}`, "desc"),
+          ratingKey(sql`${posts.rating}`, "desc"),
           numberKey(time, "desc"),
           idKey("desc"),
         ];
@@ -1880,6 +1892,15 @@ export function createPostService(
       const value = fields[`k${index}`];
       if (key.kind === "number") {
         if (typeof value === "number" && Number.isSafeInteger(value)) {
+          return value;
+        }
+      } else if (key.kind === "rating") {
+        if (
+          typeof value === "number" &&
+          Number.isFinite(value) &&
+          (value === -1 ||
+            (value >= 0.5 && value <= 5 && Number.isInteger(value * 2)))
+        ) {
           return value;
         }
       } else if (typeof value === "string") {
@@ -2252,7 +2273,11 @@ export function createPostService(
         case "rating_desc":
           return [
             pinned,
-            numberKey(sortedThreads.ratingValue, "desc"),
+            {
+              expr: sql<number>`${sortedThreads.ratingValue}`.mapWith(Number),
+              direction: "desc",
+              kind: "rating",
+            },
             activity,
             idKey("desc"),
           ];
@@ -2428,6 +2453,25 @@ export function createPostService(
         .where(and(eq(posts.siteId, siteId), eq(posts.id, id)))
         .limit(1);
       return hydratePost(result[0]);
+    },
+
+    async getByIds(ids) {
+      const uniqueIds = [...new Set(ids)];
+      if (uniqueIds.length === 0) return [];
+      const rows = await batchQueryRows(uniqueIds, (chunk) =>
+        db
+          .select(hydratedPostColumns)
+          .from(posts)
+          .where(and(eq(posts.siteId, siteId), inArray(posts.id, chunk))),
+      );
+      const byId = new Map<string, Post>();
+      for (const row of rows) {
+        const post = hydratePost(row);
+        if (post) byId.set(post.id, post);
+      }
+      return uniqueIds
+        .map((id) => byId.get(id))
+        .filter((post): post is Post => post !== undefined);
     },
 
     async getWithCanonicalAlias(postId) {
@@ -2801,6 +2845,7 @@ export function createPostService(
       const bodyText = body
         ? extractBodyText(body, { includeLinkHrefs: true })
         : null;
+      const wordCount = countPostWords({ format, title, body, quoteText });
 
       // Generate summary for titled notes with body content
       let summary: string | null = null;
@@ -3109,6 +3154,7 @@ export function createPostService(
               bodyHtml,
               bodyHtmlVersion: POST_BODY_HTML_VERSION,
               bodyText,
+              wordCount,
               quoteText,
               summary,
               rating,
@@ -3203,6 +3249,7 @@ export function createPostService(
               bodyHtml,
               bodyHtmlVersion: POST_BODY_HTML_VERSION,
               bodyText,
+              wordCount,
               quoteText,
               summary,
               rating,
@@ -3544,6 +3591,13 @@ export function createPostService(
           updates.summary = null;
         }
       }
+
+      updates.wordCount = countPostWords({
+        format: nextFormat,
+        title: nextTitle,
+        body: updatedBody !== undefined ? updatedBody : existing.body,
+        quoteText: nextQuoteText,
+      });
 
       // Thread replies inherit visibility/pinned from root — reject direct changes
       if (isThreadReply(existing)) {
@@ -5488,6 +5542,8 @@ export function createPostService(
           updates.bodyText = nextBody
             ? extractBodyText(nextBody, { includeLinkHrefs: true })
             : null;
+          // Publishing stats counts it again from the new body.
+          updates.wordCount = null;
 
           if (options.summaryConfig) {
             updates.summary =

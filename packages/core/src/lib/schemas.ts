@@ -156,10 +156,25 @@ function sanitizeNullableUpdateUrl() {
     .optional();
 }
 
+/** Whether a number is a valid half-step rating (`0.5`–`5`, or `0` to clear). */
+function isValidRatingStep(value: number): boolean {
+  return (
+    Number.isFinite(value) &&
+    value >= 0 &&
+    value <= 5 &&
+    Number.isInteger(value * 2)
+  );
+}
+
 /** Preserve omitted ratings and normalize explicit clears to null on update. */
 function createNullableUpdateRatingSchema() {
   return z
-    .union([z.number().int().min(0).max(5), z.null()])
+    .union([
+      z.number().min(0).max(5).refine(isValidRatingStep, {
+        message: "Rating must be in 0.5 increments between 0.5 and 5",
+      }),
+      z.null(),
+    ])
     .optional()
     .transform((value) => (value === 0 ? null : value));
 }
@@ -204,16 +219,6 @@ export function pageLimitSchema(max: number, fallback: number) {
     .transform((value) => value ?? fallback)
     .describe(`Page size, 1 to ${max}; default ${fallback}`);
 }
-
-/** `q` and `limit` for the author's search, over HTTP and MCP. */
-export const SearchPostsQuerySchema = z.object({
-  q: z
-    .string({ error: "Query parameter 'q' is required" })
-    .trim()
-    .min(1, "Query parameter 'q' is required")
-    .max(200, "Query parameter 'q' is longer than 200 characters"),
-  limit: pageLimitSchema(50, 20),
-});
 
 /**
  * How a read returns post bodies: `markdown` returns `bodyMarkdown` in place
@@ -278,13 +283,15 @@ export const CreatableCustomUrlTargetTypeSchema = z.enum([
 ]);
 
 /**
- * Rating schema (1-5 integer)
+ * Rating schema (0.5-5 in 0.5 increments, 0 clears)
  */
 export const RatingSchema = z
   .number()
-  .int()
   .min(0)
   .max(5)
+  .refine(isValidRatingStep, {
+    message: "Rating must be in 0.5 increments between 0.5 and 5",
+  })
   .optional()
   .transform((v) => (v === 0 ? undefined : v));
 
@@ -301,6 +308,26 @@ export const ContentLanguageSchema = z
     message: "Enter a valid BCP 47 language tag (e.g. en, zh-Hans, ja).",
   })
   .transform(normalizeContentLanguage);
+
+/** Query parameters for post search over HTTP (`/api/search`, `/api/public/search`) and MCP. */
+export const SearchPostsQuerySchema = z.object({
+  q: z
+    .string({ error: "Query parameter 'q' is required" })
+    .trim()
+    .min(1, "Query parameter 'q' is required")
+    .max(200, "Query parameter 'q' is longer than 200 characters"),
+  limit: pageLimitSchema(50, 20),
+  format: FormatSchema.optional().describe("Filter by post format"),
+  lang: ContentLanguageSchema.optional().describe(
+    "Filter by BCP 47 content language tag",
+  ),
+  collection: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe("Filter by Collection slug"),
+});
 
 const PostIdSchema = createTypeIdSchema(ID_PREFIX.post);
 const MediaIdSchema = createTypeIdSchema(ID_PREFIX.media);

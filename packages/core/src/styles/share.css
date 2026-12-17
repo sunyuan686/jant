@@ -25,13 +25,17 @@
   .share-dialog-print {
     --share-card-mat: color-mix(
       in oklch,
-      var(--site-accent) 24%,
-      var(--site-page-bg)
+      var(--site-accent) 7%,
+      color-mix(in oklch, var(--site-subtle-bg) 58%, var(--site-page-bg))
     );
     --share-card-paper: var(--site-raised-bg);
-    --share-card-paper-edge: transparent;
+    --share-card-paper-edge: color-mix(
+      in oklch,
+      var(--site-text-primary) 6%,
+      transparent
+    );
     --share-card-paper-shadow:
-      0 1px 2px rgb(0 0 0 / 0.05), 0 18px 40px -18px rgb(0 0 0 / 0.35);
+      0 1px 2px rgb(0 0 0 / 0.03), 0 14px 32px -18px rgb(0 0 0 / 0.16);
   }
 
   .share-card {
@@ -879,6 +883,1331 @@
     );
   }
 
+  /* ==========================================================================
+     Publishing Stats Share Card — tall annual report sheet on the warm mat
+     ========================================================================== */
+
+  .share-card-publishing {
+    --share-publishing-cover-glow: color-mix(
+      in oklch,
+      var(--site-accent) 7.5%,
+      transparent
+    );
+    --share-publishing-surface: color-mix(
+      in oklab,
+      var(--site-text-primary) 3.2%,
+      transparent
+    );
+    --share-publishing-rule: color-mix(
+      in oklab,
+      var(--site-text-primary) 10%,
+      transparent
+    );
+    --share-publishing-rule-soft: color-mix(
+      in oklab,
+      var(--site-text-primary) 6%,
+      transparent
+    );
+    --share-publishing-cal-0: color-mix(
+      in oklab,
+      var(--site-text-primary) 7.5%,
+      transparent
+    );
+    --share-publishing-cal-1: oklch(0.865 0.085 148);
+    --share-publishing-cal-2: oklch(0.715 0.14 149);
+    --share-publishing-cal-3: oklch(0.56 0.145 150);
+    --share-publishing-cal-4: oklch(0.415 0.115 152);
+    --share-publishing-future: color-mix(
+      in oklab,
+      var(--site-text-primary) 12%,
+      transparent
+    );
+    --share-publishing-ink: color-mix(
+      in oklab,
+      var(--site-accent) 76%,
+      var(--site-reading-title)
+    );
+    --share-publishing-ink-soft: color-mix(
+      in oklab,
+      var(--site-accent) 26%,
+      transparent
+    );
+    --share-publishing-sage: oklch(0.56 0.115 150);
+    --share-publishing-sage-soft: oklch(0.56 0.115 150 / 0.34);
+    --share-publishing-slate: oklch(0.56 0.085 240);
+    --share-publishing-slate-soft: oklch(0.56 0.085 240 / 0.34);
+    --share-publishing-ochre: oklch(0.66 0.115 68);
+    --share-publishing-ochre-soft: oklch(0.66 0.115 68 / 0.36);
+    --share-publishing-track: color-mix(
+      in oklab,
+      var(--site-text-primary) 7%,
+      transparent
+    );
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme-mode="light"]) .share-card-publishing {
+      --share-publishing-cover-glow: color-mix(
+        in oklch,
+        var(--site-accent) 11%,
+        transparent
+      );
+      --share-publishing-surface: color-mix(
+        in oklab,
+        var(--site-text-primary) 5%,
+        transparent
+      );
+      --share-publishing-cal-0: color-mix(
+        in oklab,
+        var(--site-text-primary) 9%,
+        transparent
+      );
+      --share-publishing-cal-1: oklch(0.35 0.075 152);
+      --share-publishing-cal-2: oklch(0.45 0.11 151);
+      --share-publishing-cal-3: oklch(0.6 0.145 149);
+      --share-publishing-cal-4: oklch(0.74 0.155 147);
+      --share-publishing-future: color-mix(
+        in oklab,
+        var(--site-text-primary) 14%,
+        transparent
+      );
+      --share-publishing-ink: color-mix(
+        in oklab,
+        var(--site-accent) 70%,
+        var(--site-reading-title)
+      );
+      --share-publishing-ink-soft: color-mix(
+        in oklab,
+        var(--site-accent) 34%,
+        transparent
+      );
+      --share-publishing-sage: oklch(0.69 0.125 149);
+      --share-publishing-sage-soft: oklch(0.69 0.125 149 / 0.36);
+      --share-publishing-slate: oklch(0.69 0.095 238);
+      --share-publishing-slate-soft: oklch(0.69 0.095 238 / 0.36);
+      --share-publishing-ochre: oklch(0.75 0.115 72);
+      --share-publishing-ochre-soft: oklch(0.75 0.115 72 / 0.36);
+      --share-publishing-track: color-mix(
+        in oklab,
+        var(--site-text-primary) 9%,
+        transparent
+      );
+    }
+  }
+
+  :root[data-theme-mode="dark"] .share-card-publishing {
+    --share-publishing-cover-glow: color-mix(
+      in oklch,
+      var(--site-accent) 11%,
+      transparent
+    );
+    --share-publishing-surface: color-mix(
+      in oklab,
+      var(--site-text-primary) 5%,
+      transparent
+    );
+    --share-publishing-cal-0: color-mix(
+      in oklab,
+      var(--site-text-primary) 9%,
+      transparent
+    );
+    --share-publishing-cal-1: oklch(0.35 0.075 152);
+    --share-publishing-cal-2: oklch(0.45 0.11 151);
+    --share-publishing-cal-3: oklch(0.6 0.145 149);
+    --share-publishing-cal-4: oklch(0.74 0.155 147);
+    --share-publishing-future: color-mix(
+      in oklab,
+      var(--site-text-primary) 14%,
+      transparent
+    );
+    --share-publishing-ink: color-mix(
+      in oklab,
+      var(--site-accent) 70%,
+      var(--site-reading-title)
+    );
+    --share-publishing-ink-soft: color-mix(
+      in oklab,
+      var(--site-accent) 34%,
+      transparent
+    );
+    --share-publishing-sage: oklch(0.69 0.125 149);
+    --share-publishing-sage-soft: oklch(0.69 0.125 149 / 0.36);
+    --share-publishing-slate: oklch(0.69 0.095 238);
+    --share-publishing-slate-soft: oklch(0.69 0.095 238 / 0.36);
+    --share-publishing-ochre: oklch(0.75 0.115 72);
+    --share-publishing-ochre-soft: oklch(0.75 0.115 72 / 0.36);
+    --share-publishing-track: color-mix(
+      in oklab,
+      var(--site-text-primary) 9%,
+      transparent
+    );
+  }
+
+  /* Centered keepsake cover with a soft theme-tinted radial wash at top. */
+  .share-publishing-cover {
+    padding: 36px 28px 26px;
+    text-align: center;
+    background: radial-gradient(
+      125% 95% at 50% 0%,
+      var(--share-publishing-cover-glow) 0%,
+      transparent 100%
+    );
+  }
+
+  .share-publishing-avatar {
+    display: block;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border: 3px solid var(--share-card-paper);
+    border-radius: var(--avatar-radius);
+    object-fit: cover;
+    box-shadow:
+      0 0 0 1px var(--share-publishing-rule),
+      0 8px 20px -10px rgb(0 0 0 / 0.28);
+  }
+
+  .share-publishing-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: var(--type-heading-weight);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-meta {
+    margin: 6px 0 0;
+    font-family: var(--font-ui);
+    font-size: 12.5px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+  }
+
+  /* Hero word count above a compact two-metric pill for posts and days. */
+  .share-publishing-totals {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0 0;
+  }
+
+  .share-publishing-hero {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+  }
+
+  .share-publishing-hero dt {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-hero dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 54px;
+    font-weight: var(--type-heading-weight);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-subtotals {
+    display: inline-grid;
+    grid-template-columns: minmax(96px, 1fr) 1px minmax(96px, 1fr);
+    align-items: center;
+    gap: 20px;
+    margin: 0;
+    padding: 11px 24px;
+    border: 1px solid var(--share-publishing-rule-soft);
+    border-radius: 12px;
+    background: var(--share-publishing-surface);
+  }
+
+  .share-publishing-subtotals div {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .share-publishing-subtotals dt {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-subtotals dd {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: var(--type-heading-weight);
+    line-height: 1.15;
+    font-variant-numeric: lining-nums tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-subtotals-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--share-publishing-rule);
+  }
+
+  .share-card-publishing .share-card-inner {
+    padding: 0 28px 26px;
+  }
+
+  .share-publishing-calendar-card {
+    padding: 16px 16px 14px;
+    border: 1px solid var(--share-publishing-rule-soft);
+    border-radius: 12px;
+    background: var(--share-publishing-surface);
+  }
+
+  /* Breakdown tables sit openly on the paper below the soft surface tiles. */
+  .share-publishing-section {
+    margin-top: 26px;
+  }
+
+  .share-publishing-section + .share-publishing-section {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid var(--share-publishing-rule);
+  }
+
+  .share-publishing-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .share-publishing-section-title {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: var(--fw-medium);
+    line-height: 1.4;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .share-publishing-legend span {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--share-publishing-cal-0);
+  }
+
+  /* The year in two halves, one column per week, Monday on top. Both halves
+     take the longer half's weeks (`--columns`), so a day is the same size in
+     each; the month labels share the grid and sit over the week of the 1st.
+     A day takes a discrete 0–4 green level; a day still to come is only an
+     outline. */
+  .share-publishing-calendar {
+    display: grid;
+    gap: 14px;
+  }
+
+  .share-publishing-months,
+  .share-publishing-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    column-gap: 3px;
+  }
+
+  .share-publishing-months {
+    margin-bottom: 5px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-months span {
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .share-publishing-grid {
+    row-gap: 3px;
+  }
+
+  .share-publishing-grid span {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--share-publishing-cal-0);
+  }
+
+  .share-publishing-legend span[data-level="1"],
+  .share-publishing-grid span[data-level="1"] {
+    background: var(--share-publishing-cal-1);
+  }
+
+  .share-publishing-legend span[data-level="2"],
+  .share-publishing-grid span[data-level="2"] {
+    background: var(--share-publishing-cal-2);
+  }
+
+  .share-publishing-legend span[data-level="3"],
+  .share-publishing-grid span[data-level="3"] {
+    background: var(--share-publishing-cal-3);
+  }
+
+  .share-publishing-legend span[data-level="4"],
+  .share-publishing-grid span[data-level="4"] {
+    background: var(--share-publishing-cal-4);
+  }
+
+  .share-publishing-grid span[data-future] {
+    border: 1px solid var(--share-publishing-future);
+    background: none;
+  }
+
+  /* Four rhythm highlights as soft rounded bento tiles. */
+  .share-publishing-highlights {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0 0;
+  }
+
+  .share-publishing-highlights-top {
+    margin-top: 0;
+  }
+
+  .share-publishing-highlights div {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    padding: 13px 15px;
+    border: 1px solid var(--share-publishing-rule-soft);
+    border-radius: 12px;
+    background: var(--share-publishing-surface);
+  }
+
+  .share-publishing-highlights dt {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-highlights dd {
+    margin: 0;
+    font-family: var(--font-ui);
+    font-size: 15.5px;
+    font-weight: var(--fw-semibold);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-highlight-sub {
+    font-size: 13px;
+    font-weight: var(--fw-normal);
+    color: var(--site-text-secondary);
+  }
+
+  /* 24-hour publishing rhythm sparkline card below the highlights. */
+  .share-publishing-rhythm {
+    margin-top: 10px;
+    padding: 14px 16px 12px;
+    border: 1px solid var(--share-publishing-rule-soft);
+    border-radius: 12px;
+    background: var(--share-publishing-surface);
+  }
+
+  .share-publishing-rhythm-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .share-publishing-rhythm-summary {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    font-weight: var(--fw-medium);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-rhythm-bars {
+    display: grid;
+    grid-template-columns: repeat(24, minmax(0, 1fr));
+    align-items: end;
+    gap: 3px;
+    height: 48px;
+  }
+
+  .share-publishing-rhythm-bar {
+    height: max(4px, var(--bar));
+    border-radius: 3px 3px 1.5px 1.5px;
+    background: color-mix(in oklab, var(--site-accent) 26%, transparent);
+  }
+
+  .share-publishing-rhythm-bar[data-peak] {
+    background: color-mix(in oklab, var(--site-accent) 72%, transparent);
+  }
+
+  .share-publishing-rhythm-bar[data-zero] {
+    height: 2px;
+    border-radius: 1px;
+    background: var(--share-publishing-rule);
+  }
+
+  .share-publishing-rhythm-axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-section-unit {
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--site-text-secondary);
+  }
+
+  /* By format: 100% segmented proportion strip + 2x2 editorial legend. */
+  .share-publishing-format-strip {
+    display: flex;
+    width: 100%;
+    height: 11px;
+    gap: 2px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .share-publishing-format-seg {
+    min-width: 4px;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--share-publishing-ink);
+  }
+
+  .share-publishing-format-seg[data-format="titled"],
+  .share-publishing-format-dot[data-format="titled"] {
+    background: var(--share-publishing-ink);
+  }
+
+  .share-publishing-format-seg[data-format="untitled"],
+  .share-publishing-format-dot[data-format="untitled"] {
+    background: var(--share-publishing-sage);
+  }
+
+  .share-publishing-format-seg[data-format="link"],
+  .share-publishing-format-dot[data-format="link"] {
+    background: var(--share-publishing-slate);
+  }
+
+  .share-publishing-format-seg[data-format="quote"],
+  .share-publishing-format-dot[data-format="quote"] {
+    background: var(--share-publishing-ochre);
+  }
+
+  .share-publishing-format-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+    margin-top: 14px;
+  }
+
+  .share-publishing-format-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .share-publishing-format-item[data-zero] {
+    opacity: 0.48;
+  }
+
+  .share-publishing-format-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .share-publishing-format-dot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    border-radius: 999px;
+  }
+
+  .share-publishing-format-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--site-text-primary);
+  }
+
+  .share-publishing-format-pct {
+    margin-left: auto;
+    flex: none;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-format-item[data-zero] .share-publishing-format-pct {
+    font-weight: var(--fw-normal);
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-format-detail {
+    padding-left: 15px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+  }
+
+  /* Curated top lists: numbered left-to-right editorial ranked bars tied
+     semantically to the format palette. */
+  .share-publishing-ranked-list {
+    --share-rank-bar: var(--share-publishing-ink-soft);
+    --share-rank-peak: var(--share-publishing-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-publishing-ranked-list[data-tone="domains"] {
+    --share-rank-bar: var(--share-publishing-slate-soft);
+    --share-rank-peak: var(--share-publishing-slate);
+  }
+
+  .share-publishing-ranked-list[data-tone="quotes"] {
+    --share-rank-bar: var(--share-publishing-ochre-soft);
+    --share-rank-peak: var(--share-publishing-ochre);
+  }
+
+  .share-publishing-ranked-item {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px;
+  }
+
+  .share-publishing-ranked-index {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.65;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+    opacity: 0.7;
+  }
+
+  .share-publishing-ranked-item[data-peak] .share-publishing-ranked-index {
+    color: var(--site-reading-title);
+    opacity: 0.9;
+  }
+
+  .share-publishing-ranked-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .share-publishing-ranked-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+    font-family: var(--font-ui);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .share-publishing-ranked-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--site-text-primary);
+  }
+
+  .share-publishing-ranked-list[data-tone="domains"]
+    .share-publishing-ranked-label {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+
+  .share-publishing-ranked-count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-ranked-item[data-peak] .share-publishing-ranked-label,
+  .share-publishing-ranked-item[data-peak] .share-publishing-ranked-count {
+    font-weight: var(--fw-semibold);
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-ranked-track {
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: var(--share-publishing-track);
+    overflow: hidden;
+  }
+
+  .share-publishing-ranked-fill {
+    display: block;
+    min-width: 4px;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--share-rank-bar);
+  }
+
+  .share-publishing-ranked-item[data-peak] .share-publishing-ranked-fill {
+    background: var(--share-rank-peak);
+  }
+
+  /* Shared Posts / Words legend for Monthly and Yearly charts. */
+  .share-publishing-metric-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-metric-legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .share-publishing-key-swatch {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--share-publishing-ink);
+  }
+
+  .share-publishing-key-swatch[data-metric="words"] {
+    background: var(--share-publishing-sage);
+  }
+
+  /* By month: framed 12-column mirror dual-bar card (posts up, words down). */
+  .share-publishing-monthly-card {
+    margin-top: 24px;
+    padding: 15px 14px 13px;
+    border: 1px solid var(--share-publishing-rule-soft);
+    border-radius: 12px;
+    background: var(--share-publishing-surface);
+  }
+
+  .share-publishing-monthly-head {
+    margin-bottom: 12px;
+  }
+
+  .share-publishing-monthly-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .share-publishing-monthly-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding-inline: 2px;
+  }
+
+  .share-publishing-monthly-col[data-future] {
+    opacity: 0.32;
+  }
+
+  .share-publishing-monthly-upper,
+  .share-publishing-monthly-lower {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 62px;
+    gap: 3px;
+  }
+
+  .share-publishing-monthly-upper {
+    justify-content: flex-end;
+  }
+
+  .share-publishing-monthly-lower {
+    justify-content: flex-start;
+  }
+
+  .share-publishing-monthly-bar {
+    flex: none;
+    width: 100%;
+    max-width: 20px;
+    height: max(4px, calc(var(--bar) * 0.72));
+  }
+
+  .share-publishing-monthly-bar[data-metric="posts"] {
+    border-radius: 3.5px 3.5px 1px 1px;
+    background: var(--share-publishing-ink-soft);
+  }
+
+  .share-publishing-monthly-bar[data-metric="posts"][data-peak] {
+    background: var(--share-publishing-ink);
+  }
+
+  .share-publishing-monthly-bar[data-metric="words"] {
+    border-radius: 1px 1px 3.5px 3.5px;
+    background: var(--share-publishing-sage-soft);
+  }
+
+  .share-publishing-monthly-bar[data-metric="words"][data-peak] {
+    background: var(--share-publishing-sage);
+  }
+
+  .share-publishing-monthly-bar[data-zero] {
+    height: 0;
+    background: transparent;
+  }
+
+  .share-publishing-monthly-label {
+    width: calc(100% + 4px);
+    padding: 5px 0;
+    border-top: 1px solid var(--share-publishing-rule);
+    border-bottom: 1px solid var(--share-publishing-rule);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    line-height: 1.2;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-monthly-col[data-zero] .share-publishing-monthly-label {
+    opacity: 0.6;
+  }
+
+  .share-publishing-monthly-val {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-monthly-val[data-peak] {
+    font-weight: var(--fw-semibold);
+    color: var(--site-reading-title);
+  }
+
+  /* By year: direct-labeled paired micro-bars growing left to right. */
+  .share-publishing-yearly-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-publishing-yearly-item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+  }
+
+  .share-publishing-yearly-year {
+    font-family: var(--font-ui);
+    font-size: 13.5px;
+    font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-yearly-item[data-zero] .share-publishing-yearly-year {
+    font-weight: var(--fw-normal);
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-yearly-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .share-publishing-yearly-track {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .share-publishing-yearly-bar {
+    height: 7px;
+    min-width: 4px;
+    width: max(4px, calc(var(--ratio) * (100% - 92px)));
+    border-radius: 999px;
+    flex: 0 1 auto;
+  }
+
+  .share-publishing-yearly-bar[data-metric="posts"] {
+    background: var(--share-publishing-ink-soft);
+  }
+
+  .share-publishing-yearly-bar[data-metric="posts"][data-peak] {
+    background: var(--share-publishing-ink);
+  }
+
+  .share-publishing-yearly-bar[data-metric="words"] {
+    background: var(--share-publishing-sage-soft);
+  }
+
+  .share-publishing-yearly-bar[data-metric="words"][data-peak] {
+    background: var(--share-publishing-sage);
+  }
+
+  .share-publishing-yearly-bar[data-zero] {
+    width: 4px;
+    height: 4px;
+    background: var(--share-publishing-track);
+  }
+
+  .share-publishing-yearly-val {
+    flex: none;
+    white-space: nowrap;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--site-text-secondary);
+  }
+
+  .share-publishing-yearly-val[data-peak] {
+    font-weight: var(--fw-semibold);
+    color: var(--site-reading-title);
+  }
+
+  .share-publishing-yearly-val[data-zero] {
+    opacity: 0.6;
+  }
+
+  .share-card-publishing .share-card-foot {
+    margin-top: 28px;
+  }
+
+  /* ==========================================================================
+     Wander Trail Share Card — Floating Stationery Cards on One Warm Mat
+     ========================================================================== */
+
+  .share-card-wander {
+    padding: 40px 30px 36px;
+    /* Slightly tighter lift than single-post cards so stacked paper sheets
+       stay airy above the footprint connectors between them. */
+    --share-card-paper-shadow:
+      0 1px 2px rgb(0 0 0 / 0.03), 0 10px 24px -16px rgb(0 0 0 / 0.13);
+  }
+
+  /* Centered chapbook masthead on the mat, mirroring /wander's downward
+     footprints -> title -> 2 fading micro-dots rhythm. */
+  .share-wander-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin: 0 0 14px;
+  }
+
+  .share-wander-mark {
+    width: 20px;
+    height: 20px;
+    color: color-mix(
+      in oklch,
+      var(--site-accent) 44%,
+      var(--site-text-primary)
+    );
+  }
+
+  .share-wander-footprint-1 {
+    opacity: 0.36;
+  }
+
+  .share-wander-footprint-2 {
+    opacity: 0.58;
+  }
+
+  .share-wander-title {
+    margin: 8px 0 0;
+    font-family: var(--font-heading);
+    font-size: 25px;
+    font-weight: var(--type-heading-weight);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: color-mix(in oklch, var(--site-text-primary) 88%, transparent);
+  }
+
+  .share-wander-meta {
+    margin-top: 6px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: var(--fw-regular);
+    line-height: 1.35;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklch, var(--site-text-primary) 54%, transparent);
+  }
+
+  /* Two explicit fading micro-dots (rendered as spans rather than mask-image
+     so snapdom captures them razor-sharp at any scale in Safari & Chrome). */
+  .share-wander-dots {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .share-wander-head-dots {
+    margin-top: 12px;
+  }
+
+  .share-wander-dot {
+    display: block;
+    width: 2.5px;
+    height: 2.5px;
+    border-radius: 999px;
+    background: color-mix(
+      in oklch,
+      var(--site-text-primary) 72%,
+      var(--site-accent)
+    );
+  }
+
+  .share-wander-dot-1 {
+    opacity: 0.36;
+  }
+
+  .share-wander-dot-2 {
+    opacity: 0.17;
+  }
+
+  .share-wander-trail {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .share-wander-entry {
+    display: block;
+  }
+
+  /* Matching /wander's downward footprints -> time note -> 2 fading micro-dots
+     transition, floating directly on the warm mat between paper cards. */
+  .share-wander-connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    padding: 20px 0 14px;
+  }
+
+  .share-wander-connector-footprints {
+    width: 17px;
+    height: 17px;
+    color: color-mix(
+      in oklch,
+      var(--site-accent) 42%,
+      var(--site-text-primary)
+    );
+  }
+
+  .share-wander-gap {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: var(--fw-regular);
+    line-height: 1.35;
+    letter-spacing: 0.025em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklch, var(--site-text-primary) 56%, transparent);
+  }
+
+  /* Each stop is a crisp, full-width sheet of paper resting on the mat */
+  .share-wander-card-inner {
+    padding: 24px 28px 26px;
+  }
+
+  .share-wander-card[data-thread] .share-wander-card-inner {
+    padding-top: 22px;
+  }
+
+  /* Inside a multi-post Thread stop card, the root sits quieter on the rail
+     above the latest reply (reusing `.share-card-thread` geometry). */
+  .share-wander-thread .share-card-context.is-root {
+    --share-card-dot-y: 8.5px;
+
+    padding-top: 0;
+    padding-bottom: 18px;
+  }
+
+  .share-wander-context-date {
+    margin-bottom: 6px;
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: var(--fw-regular);
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklch, var(--site-text-secondary) 82%, transparent);
+  }
+
+  .share-wander-thread .share-card-thread-current .share-wander-images {
+    margin-top: 14px;
+    overflow: hidden;
+    border-radius: 10px;
+  }
+
+  .share-wander-images + .share-wander-card-inner {
+    padding-top: 20px;
+  }
+
+  .share-wander-stop-date {
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    font-weight: var(--fw-regular);
+    line-height: 1.4;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    color: color-mix(in oklch, var(--site-text-secondary) 78%, transparent);
+  }
+
+  .share-wander-stop-title,
+  .share-wander-link-title {
+    margin: 10px 0 10px;
+    font-family: var(--font-heading);
+    font-size: 22px;
+    font-weight: var(--type-heading-weight);
+    line-height: 1.32;
+    color: var(--site-reading-title);
+  }
+
+  .share-wander-link {
+    margin-top: 10px;
+  }
+
+  .share-wander-link-domain {
+    font-size: 12.5px;
+  }
+
+  .share-wander-link-domain svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .share-wander-link-title {
+    margin: 6px 0 0;
+  }
+
+  .share-wander-link + .share-wander-stop-body {
+    margin-top: 12px;
+  }
+
+  .share-wander-quote {
+    margin: 12px 0 0;
+  }
+
+  .share-wander-quote-mark {
+    width: 18px;
+    color: color-mix(in oklch, var(--site-accent) 26%, var(--share-card-paper));
+  }
+
+  .share-wander-quote-text {
+    margin: 10px 0 0;
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+    white-space: pre-line;
+    color: var(--site-reading-title);
+  }
+
+  .share-wander-quote-text[data-size="short"] {
+    font-size: 22px;
+    line-height: 1.65;
+  }
+
+  .share-wander-quote-text[data-size="long"] {
+    font-size: 17.5px;
+    line-height: 1.82;
+  }
+
+  .share-wander-quote-source {
+    margin-top: 14px;
+    font-size: 13px;
+  }
+
+  .share-wander-quote + .share-wander-stop-body {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid
+      color-mix(in oklch, var(--site-divider) 65%, transparent);
+    font-size: 14.5px;
+    line-height: 1.76;
+    color: var(--site-text-secondary);
+  }
+
+  .share-wander-stop-body {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.82;
+  }
+
+  .share-card-wander:not(:lang(zh), :lang(ja), :lang(ko))
+    .share-wander-stop-body {
+    line-height: 1.68;
+  }
+
+  .share-wander-stop-body :is(p, ul, ol, pre, table) {
+    margin: 0 0 11px;
+  }
+
+  .share-wander-stop-body :is(h1, h2, h3, h4, h5, h6) {
+    margin: 16px 0 6px;
+    font-size: 17.5px;
+  }
+
+  .share-wander-stop-body blockquote {
+    margin: 12px 0;
+    padding-left: 12px;
+  }
+
+  .share-wander-stop-body pre {
+    padding: 10px 12px;
+  }
+
+  /* Full-bleed images across the top of a stop card, matching single-post cards */
+  .share-wander-images[data-count="1"] img {
+    max-height: 240px;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .share-wander-images[data-count="2"] .share-card-image {
+    aspect-ratio: 4 / 3;
+  }
+
+  .share-wander-images[data-count="3"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .share-wander-images[data-count="3"] .share-card-image:first-child {
+    grid-column: auto;
+    aspect-ratio: 1;
+  }
+
+  .share-wander-images .share-card-play {
+    width: 44px;
+    height: 44px;
+  }
+
+  .share-wander-images .share-card-play svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .share-wander-images .share-card-more-images {
+    font-size: 20px;
+  }
+
+  .share-wander-files {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .share-wander-files .share-card-file {
+    padding: 9px 11px;
+    gap: 11px;
+    border-radius: 10px;
+  }
+
+  .share-wander-files .share-card-file-format {
+    width: 34px;
+    height: 42px;
+    font-size: 9.5px;
+  }
+
+  .share-wander-files .share-card-file-title {
+    font-size: 14px;
+  }
+
+  /* Colophon directly on the warm mat below the last paper card */
+  .share-wander-foot {
+    margin: 28px 4px 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .share-wander-avatar {
+    background: var(--share-card-paper);
+  }
+
+  .share-wander-address {
+    color: color-mix(in oklch, var(--site-text-primary) 54%, transparent);
+  }
+
+  .share-wander-qr {
+    width: 76px;
+    height: 76px;
+    padding: 5px;
+    border-radius: 8px;
+  }
+
   /* Where the card is laid out for the capture: in the page, so it takes the
      page's theme and fonts, but far off screen. */
   .share-card-host {
@@ -943,6 +2272,7 @@
     --share-dialog-sheen: rgb(255 255 255 / 0.4);
 
     position: relative;
+    align-self: start;
     width: 100%;
     aspect-ratio: 540 / 700;
     overflow: hidden;

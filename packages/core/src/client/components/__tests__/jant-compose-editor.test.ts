@@ -892,7 +892,7 @@ describe("JantComposeEditor", () => {
     expect(el.querySelector(".compose-star-rating")).not.toBeNull();
   });
 
-  it("sets rating on star click and deselects on same star", async () => {
+  it("cycles full -> half -> clear when clicking the same star", async () => {
     const el = await createElement("note");
     el._showRating = true;
     await el.updateComplete;
@@ -900,7 +900,7 @@ describe("JantComposeEditor", () => {
     const stars = el.querySelectorAll<HTMLButtonElement>(".compose-star");
     expect(stars.length).toBe(5);
 
-    // Click third star
+    // Click third star -> 3
     stars[2].click();
     await el.updateComplete;
     expect(el._rating).toBe(3);
@@ -909,10 +909,109 @@ describe("JantComposeEditor", () => {
     const label = el.querySelector(".compose-star-label");
     expect(label?.textContent).toContain("3/5");
 
-    // Click third star again to deselect
+    // Click third star again -> 2.5
+    stars[2].click();
+    await el.updateComplete;
+    expect(el._rating).toBe(2.5);
+    expect(el.querySelector(".compose-star-label")?.textContent).toContain(
+      "2.5/5",
+    );
+
+    // Click third star a third time -> 0 (clear)
     stars[2].click();
     await el.updateComplete;
     expect(el._rating).toBe(0);
+  });
+
+  it("supports half-star pointer clicks, touch toggle cycle, and keyboard stepping", async () => {
+    const el = await createElement("note");
+    el._showRating = true;
+    await el.updateComplete;
+
+    const stars = el.querySelectorAll<HTMLButtonElement>(".compose-star");
+    const fifthStar = stars[4];
+    const track = requireElement(
+      el.querySelector<HTMLElement>(".compose-star-track"),
+      "expected star track",
+    );
+    vi.spyOn(fifthStar, "getBoundingClientRect").mockReturnValue({
+      left: 100,
+      right: 126,
+      top: 0,
+      bottom: 26,
+      width: 26,
+      height: 26,
+      x: 100,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    // Desktop mouse: click left half of the 5th star -> 4.5
+    fifthStar.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: 104, detail: 1 }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(4.5);
+    expect(el.querySelector(".compose-star-label")?.textContent).toContain(
+      "4.5/5",
+    );
+    expect(fifthStar.classList.contains("compose-star-half")).toBe(true);
+
+    // Desktop mouse: from 4.5, click right half -> 5 (matches hover preview)
+    fifthStar.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: 122, detail: 1 }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(5);
+
+    // Desktop mouse: from 5, click right half -> toggles to 4.5
+    fifthStar.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: 122, detail: 1 }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(4.5);
+
+    // Desktop mouse: from 4.5, click left half -> clears to 0
+    fifthStar.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, clientX: 104, detail: 1 }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(0);
+
+    // Touch: tapping right half of 5th star cycles 5 -> 4.5 -> 0
+    const touchTapRight = async () => {
+      const pd = new MouseEvent("pointerdown", { bubbles: true, clientX: 122 });
+      Object.defineProperty(pd, "pointerType", { value: "touch" });
+      track.dispatchEvent(pd);
+      const pu = new MouseEvent("pointerup", { bubbles: true, clientX: 122 });
+      Object.defineProperty(pu, "pointerType", { value: "touch" });
+      track.dispatchEvent(pu);
+      fifthStar.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, clientX: 122, detail: 1 }),
+      );
+      await el.updateComplete;
+    };
+
+    await touchTapRight();
+    expect(el._rating).toBe(5);
+    await touchTapRight();
+    expect(el._rating).toBe(4.5);
+    await touchTapRight();
+    expect(el._rating).toBe(0);
+
+    // ArrowRight increments by 0.5, ArrowLeft decrements by 0.5
+    el._rating = 4.5;
+    track.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(5);
+
+    track.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
+    );
+    await el.updateComplete;
+    expect(el._rating).toBe(4.5);
   });
 
   it("dispatches attached panel open event and creates new item", async () => {

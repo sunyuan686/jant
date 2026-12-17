@@ -4,10 +4,18 @@ import { requireInternalAdminApi } from "../../../middleware/auth.js";
 import { ConflictError, NotFoundError } from "../../../lib/errors.js";
 import { parseValidated, readJsonBody } from "../../../lib/schemas.js";
 import { rebuildPostBodyHtmlWithRuntimeSettings } from "../../../services/post.js";
+import { now } from "../../../lib/time.js";
+import { normalizeTimeZone } from "../../../lib/timezones.js";
+import {
+  formatDayKey,
+  formatHourKey,
+  isDayKey,
+} from "../../../lib/view-counting.js";
 import {
   getConfiguredStorageDriver,
   getSiteResolutionMode,
 } from "../../../lib/env.js";
+import { createEmbeddingProvider } from "../../../lib/embedding.js";
 import type { Bindings } from "../../../types.js";
 import type { AppVariables } from "../../../types/app-context.js";
 import { RebuildPostBodyHtmlSchema } from "./post-body-html.js";
@@ -52,8 +60,44 @@ const SitePostCountsSchema = z.object({
   siteIds: z.array(z.string().trim().min(1)).max(200),
 });
 
+const SiteActivitySchema = z.object({
+  siteIds: z.array(z.string().trim().min(1)).max(200),
+  today: z
+    .string()
+    .trim()
+    .refine(isDayKey, "today must be a YYYY-MM-DD day key.")
+    .optional(),
+});
+
+const FleetStatsQuerySchema = z.object({
+  days: z.coerce.number().int().min(1).max(30).default(30),
+  today: z
+    .string()
+    .trim()
+    .refine(isDayKey, "today must be a YYYY-MM-DD day key.")
+    .optional(),
+  sinceTimestamp: z.coerce.number().int().nonnegative().optional(),
+  untilTimestamp: z.coerce.number().int().nonnegative().optional(),
+});
+
+const SiteStatsQuerySchema = z.object({
+  days: z.coerce
+    .number()
+    .int()
+    .refine((value) => value === 1 || value === 7 || value === 30, {
+      message: "days must be 1, 7, or 30.",
+    })
+    .default(30),
+});
+
 const CleanupSiteUploadsSchema = z.object({
   limit: z.number().int().positive().max(500).optional(),
+});
+
+const IndexSiteWanderSchema = z.object({
+  limit: z.number().int().min(1).max(50).optional(),
+  rebuild: z.boolean().optional(),
+  force: z.boolean().optional(),
 });
 
 const ManagedSiteDomainSchema = z.object({
@@ -142,6 +186,92 @@ internalSitesRoutes.post(
   },
 );
 
+internalSitesRoutes.post("/activity", requireInternalAdminApi(), async (c) => {
+  assertHostBasedMode(c.env);
+
+  const body = parseValidated(SiteActivitySchema, await readJsonBody(c));
+  const activity = await c.var.services.siteAdmin.getManagedSiteActivity(
+    body.siteIds,
+    body.today ? { today: body.today } : undefined,
+  );
+
+  return c.json({ activity });
+});
+
+internalSitesRoutes.get(
+  "/stats/fleet",
+  requireInternalAdminApi(),
+  async (c) => {
+    assertHostBasedMode(c.env);
+
+    const query = parseValidated(FleetStatsQuerySchema, {
+      days: c.req.query("days") ?? 30,
+      today: c.req.query("today") || undefined,
+      sinceTimestamp: c.req.query("sinceTimestamp") || undefined,
+      untilTimestamp: c.req.query("untilTimestamp") || undefined,
+    });
+    const today = query.today ?? formatDayKey(now(), "UTC");
+    const overview = await c.var.services.siteAdmin.getFleetStatsOverview({
+      days: query.days,
+      today,
+      ...(query.sinceTimestamp !== undefined
+        ? { sinceTimestamp: query.sinceTimestamp }
+        : {}),
+      ...(query.untilTimestamp !== undefined
+        ? { untilTimestamp: query.untilTimestamp }
+        : {}),
+    });
+
+    return c.json(overview);
+  },
+);
+
+internalSitesRoutes.get(
+  "/:siteId/stats",
+  requireInternalAdminApi(),
+  async (c) => {
+    assertHostBasedMode(c.env);
+
+    const query = parseValidated(SiteStatsQuerySchema, {
+      days: c.req.query("days") ?? 30,
+    });
+    const services = await servicesForNamedSite(c);
+    const idOrKey = c.req.param("siteId");
+    const site = idOrKey
+      ? await c.var.services.site.getByIdOrKey(idOrKey)
+      : null;
+    if (!site) throw new NotFoundError("Site");
+
+    const statsEnabledRaw = await services.settings.get("STATS_ENABLED");
+    const statsEnabled = statsEnabledRaw !== "false";
+    const timeZoneRaw = await services.settings.get("TIME_ZONE");
+    const timeZone = normalizeTimeZone(timeZoneRaw ?? "UTC") ?? "UTC";
+
+    if (!statsEnabled) {
+      return c.json({
+        overview: null,
+        siteId: site.id,
+        statsEnabled: false,
+        timeZone,
+      });
+    }
+
+    const currentUnix = now();
+    const overview = await services.stats.getOverview({
+      days: query.days,
+      today: formatDayKey(currentUnix, timeZone),
+      hour: formatHourKey(currentUnix, timeZone),
+    });
+
+    return c.json({
+      overview,
+      siteId: site.id,
+      statsEnabled: true,
+      timeZone,
+    });
+  },
+);
+
 internalSitesRoutes.delete("/:siteId", requireInternalAdminApi(), async (c) => {
   assertHostBasedMode(c.env);
 
@@ -190,6 +320,44 @@ internalSitesRoutes.post(
       storage,
       storageDriver: getConfiguredStorageDriver(c.env),
       limit: body.limit,
+    });
+
+    return c.json(result);
+  },
+);
+
+// Advance semantic indexing for one managed site. Invoked per-site by the
+// hosted control plane's scheduled maintenance, mirroring uploads/cleanup.
+internalSitesRoutes.post(
+  "/:siteId/wander/index",
+  requireInternalAdminApi(),
+  async (c) => {
+    assertHostBasedMode(c.env);
+
+    const provider = createEmbeddingProvider(c.env);
+    if (!provider) {
+      return c.json({ error: "Embedding provider is not configured" }, 400);
+    }
+
+    const contentType = c.req.header("Content-Type") || "";
+    const rawBody = contentType.includes("application/json")
+      ? await c.req.json().catch(() => ({}))
+      : {};
+    const body = parseValidated(IndexSiteWanderSchema, rawBody);
+
+    const services = await servicesForNamedSite(c);
+    const wanderAccess = (
+      (await services.settings.get("WANDER_ACCESS")) ?? ""
+    ).trim();
+    if (wanderAccess === "off" && !body.force) {
+      return c.json({ skipped: true, reason: "wander_disabled" });
+    }
+    const multilingualEnabled =
+      (await services.settings.get("MULTILINGUAL_ENABLED")) === "true";
+    const result = await services.wander.indexBatch(provider, {
+      limit: body.limit ?? 20,
+      rebuild: body.rebuild ?? false,
+      multilingualEnabled,
     });
 
     return c.json(result);

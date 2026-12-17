@@ -175,6 +175,9 @@
         "off"
       ],
       "DISCOVER_PING_URL": [],
+      "EMBEDDING_API_KEY": [],
+      "EMBEDDING_BASE_URL": [],
+      "EMBEDDING_MODEL": [],
       "GITHUB_APP_CLIENT_ID": [],
       "GITHUB_APP_CLIENT_SECRET": [],
       "GITHUB_APP_ID": [],
@@ -279,7 +282,8 @@
       "sites",
       "skill.md",
       "static",
-      "subscribe"
+      "subscribe",
+      "wander"
     ],
     "settings": {
       "ADDITIONAL_LANGUAGES": [],
@@ -840,6 +844,7 @@
       "GET /api/public/threads",
       "GET /api/public/threads/:slug",
       "GET /api/public/threads/:slug/posts",
+      "GET /api/public/threads/:slug/related",
       "GET /api/search",
       "GET /api/settings",
       "GET /api/smart-collections",
@@ -848,6 +853,7 @@
       "GET /api/threads",
       "GET /api/threads/:id",
       "GET /api/threads/:id/posts",
+      "GET /api/threads/:id/related",
       "POST /api/collections",
       "POST /api/collections/:id/threads",
       "POST /api/collections/directory-items",
@@ -940,6 +946,9 @@
         "content"
       ],
       "GET /api/public/search": [
+        "collection",
+        "format",
+        "lang",
         "limit",
         "q"
       ],
@@ -971,7 +980,14 @@
         "cursor",
         "limit"
       ],
+      "GET /api/public/threads/:slug/related": [
+        "content",
+        "limit"
+      ],
       "GET /api/search": [
+        "collection",
+        "format",
+        "lang",
         "limit",
         "q"
       ],
@@ -1013,6 +1029,10 @@
         "cursor",
         "limit",
         "status"
+      ],
+      "GET /api/threads/:id/related": [
+        "content",
+        "limit"
       ],
       "POST /api/smart-collections/preview": [
         "lang"
@@ -1343,6 +1363,9 @@
         "status"
       ],
       "jant_posts_search": [
+        "collection",
+        "format",
+        "lang",
         "limit",
         "q"
       ],
@@ -1410,6 +1433,11 @@
         "id",
         "limit",
         "status"
+      ],
+      "jant_threads_related": [
+        "content",
+        "id",
+        "limit"
       ]
     }
   }

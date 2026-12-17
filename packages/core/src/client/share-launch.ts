@@ -1,6 +1,6 @@
 /**
- * Opens the "Share as image" dialog from a post menu, the author's or a
- * reader's.
+ * Opens the "Share as image" dialog: from a post menu, the author's or a
+ * reader's, from the `/wander` trail, and from the publishing stats page.
  *
  * The dialog and snapdom ship in their own bundle, and their styles in their
  * own stylesheet. The menu starts loading both when it opens; picking the
@@ -17,6 +17,22 @@ async function fetchShareCard(postId: string): Promise<string> {
   const response = await fetch(
     publicPath(`/_/share-card/${encodeURIComponent(postId)}`),
   );
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.text();
+}
+
+async function fetchWanderShareCard(
+  threadIds: string[],
+  lang?: string,
+): Promise<string> {
+  const response = await fetch(publicPath("/_/share-wander"), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      threadIds,
+      ...(lang ? { lang } : {}),
+    }),
+  });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.text();
 }
@@ -125,21 +141,26 @@ export function warmShareImage(): void {
 }
 
 /**
- * Show the share dialog for a post.
+ * Show the share dialog for any card the server renders.
  *
- * @param postId - TypeID of the post to share
+ * @param fetchCard - Fetches the card's markup; asked again on "Try again"
  * @param returnFocus - Element to focus again when the dialog closes
+ *
+ * @example
+ * ```ts
+ * void openShareDialog(() => fetch(url).then((r) => r.text()), button);
+ * ```
  */
-export async function openShareImage(
-  postId: string,
+export async function openShareDialog(
+  fetchCard: () => Promise<string>,
   returnFocus?: HTMLElement | null,
 ): Promise<void> {
   // The first card is asked for now, alongside the bundle; "Try again" in
   // the dialog asks again.
-  let first: Promise<string> | null = fetchShareCard(postId);
+  let first: Promise<string> | null = fetchCard();
   first.catch(() => {});
   const loadCard = () => {
-    const card = first ?? fetchShareCard(postId);
+    const card = first ?? fetchCard();
     first = null;
     return card;
   };
@@ -157,4 +178,33 @@ export async function openShareImage(
     document.body.appendChild(dialog);
   }
   await dialog.open(loadCard, returnFocus ?? null);
+}
+
+/**
+ * Show the share dialog for a post.
+ *
+ * @param postId - TypeID of the post to share
+ * @param returnFocus - Element to focus again when the dialog closes
+ */
+export async function openShareImage(
+  postId: string,
+  returnFocus?: HTMLElement | null,
+): Promise<void> {
+  await openShareDialog(() => fetchShareCard(postId), returnFocus);
+}
+
+/**
+ * Show the share dialog for the walked `/wander` trail.
+ *
+ * @param threadIds - Ordered post TypeIDs walked on `/wander`
+ * @param options - Optional view language and focus return target
+ */
+export async function openWanderShareImage(
+  threadIds: string[],
+  options?: { lang?: string; returnFocus?: HTMLElement | null },
+): Promise<void> {
+  await openShareDialog(
+    () => fetchWanderShareCard(threadIds, options?.lang),
+    options?.returnFocus,
+  );
 }

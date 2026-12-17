@@ -44,6 +44,8 @@ export interface SearchOptions {
    * language — so this is a plain residual predicate on the matched rows.
    */
   lang?: string;
+  /** Restrict to posts whose Thread belongs to this Collection ID. */
+  collectionId?: string;
 }
 
 export interface SearchService {
@@ -69,6 +71,7 @@ interface RawSearchRow {
   quote_text: string | null;
   summary: string | null;
   rating: number | null;
+  preview_icon_key?: string | null;
   reply_to_id: string | null;
   thread_id: string;
   language: string | null;
@@ -112,7 +115,7 @@ function mapRow(row: RawSearchRow): SearchResult {
       previewImageKey: null,
       previewKind: null,
       previewProvider: null,
-      previewIconKey: null,
+      previewIconKey: row.preview_icon_key ?? null,
       replyToId: row.reply_to_id,
       threadId: row.thread_id,
       language: row.language,
@@ -256,6 +259,17 @@ function buildSearchFilters(
   if (options.lang) {
     conditions.push("post.language = ?");
     params.push(options.lang);
+  }
+  if (options.collectionId) {
+    conditions.push(
+      `EXISTS (
+        SELECT 1 FROM thread_collection
+        WHERE thread_collection.site_id = post.site_id
+          AND thread_collection.thread_id = post.thread_id
+          AND thread_collection.collection_id = ?
+      )`,
+    );
+    params.push(options.collectionId);
   }
 
   return {

@@ -87,6 +87,36 @@ export function createMediaContext(appConfig: AppConfig): MediaContext {
   };
 }
 
+/**
+ * Resolves a stored link preview icon key into a render-ready public URL.
+ *
+ * @param previewIconKey - Storage key of the cached site icon
+ * @param ctx - Media context with storage and image transform URLs
+ * @returns Public URL for the icon, or undefined when none is stored
+ * @example
+ * resolvePreviewIconUrl("media/s/previews/p-icon.png", mediaCtx);
+ */
+export function resolvePreviewIconUrl(
+  previewIconKey: string | null | undefined,
+  ctx: MediaContext,
+): string | undefined {
+  if (!previewIconKey) return undefined;
+  return getImageUrl(
+    getMediaUrl(
+      previewIconKey,
+      getPublicUrlForProvider(
+        ctx.storageDriver ?? "r2",
+        ctx.r2PublicUrl,
+        ctx.s3PublicUrl,
+        ctx.localPublicUrl,
+      ),
+      ctx.sitePathPrefix,
+    ),
+    ctx.imageTransformUrl,
+    getLinkPreviewIconImageOptions(previewIconKey),
+  );
+}
+
 // =============================================================================
 // Media Conversions
 // =============================================================================
@@ -154,11 +184,12 @@ export function toMediaView(media: Media, ctx: MediaContext): MediaView {
 /**
  * Splice a zero-width marker into rendered body HTML at a summary boundary.
  *
- * The summary HTML is not a byte-prefix of `bodyHtml` — structural nodes
- * (horizontalRule, moreBreak, image) appear in `bodyHtml` but are excluded from
- * the summary, so slicing `bodyHtml` by summary length lands mid-tag and
- * corrupts the markup. Instead we split a full-document render at the exact
- * source boundary. The full render plan keeps repeated-footnote backlinks
+ * The summary HTML is not guaranteed to be a byte-prefix of `bodyHtml` —
+ * omitted nodes (`moreBreak`, `image`, `embed`, `htmlBlock`, or a trailing
+ * `horizontalRule` pulled across the fold) appear in `bodyHtml` but not in the
+ * summary, so slicing `bodyHtml` by summary length lands mid-tag and corrupts
+ * the markup. Instead we split a full-document render at the exact source
+ * boundary. The full render plan keeps repeated-footnote backlinks
  * byte-compatible across the split.
  *
  * @param bodyJson - Tiptap JSON string for the post body
@@ -409,22 +440,7 @@ export function toPostView(
           { width: 1280, quality: 80, format: "auto", fit: "scale-down" },
         )
       : undefined,
-    previewIconUrl: post.previewIconKey
-      ? getImageUrl(
-          getMediaUrl(
-            post.previewIconKey,
-            getPublicUrlForProvider(
-              ctx.storageDriver ?? "r2",
-              ctx.r2PublicUrl,
-              ctx.s3PublicUrl,
-              ctx.localPublicUrl,
-            ),
-            ctx.sitePathPrefix,
-          ),
-          ctx.imageTransformUrl,
-          getLinkPreviewIconImageOptions(post.previewIconKey),
-        )
-      : undefined,
+    previewIconUrl: resolvePreviewIconUrl(post.previewIconKey, ctx),
     publishedAt: toISOString(publishedAt),
     publishedAtFormatted: formatDate(publishedAt, timeZone),
     publishedAtTime: formatTime(publishedAt, timeZone),
